@@ -151,7 +151,13 @@ The GitHub Release workflow requires the `APP_SECRET` repository/environment sec
 
 ### Automated verification
 
-GitHub Actions run [#17](https://github.com/Only7rb-coder/android-open-mapper-raikiri2/actions/runs/52437085487) at commit `8619babc33eadf937143e4817efac3403d3fe48f` passed backend tests, Android JVM unit tests, `assembleDebug`, and Android lint. The workflow publishes a downloadable APK artifact on that run. No emulator, physical-device, Shizuku, or controller end-to-end validation is implied by those results.
+GitHub Actions run [#18](https://github.com/Only7rb-coder/android-open-mapper-raikiri2/actions/runs/52446232465) at commit `b521fff256c0a8a046a29ea04c29e209baa4af8b` passed backend tests (49 tests across 4 files), `npm audit --audit-level=moderate` (zero vulnerabilities), Android JVM unit tests, `assembleDebug`, and Android lint. The run uploaded the `openmapper-debug-apk-18` artifact; it is retained through **2027-01-12**. To download it, open the Actions run above and choose the `openmapper-debug-apk-18` item under Artifacts, or use GitHub CLI while authenticated to this private repository:
+
+```bash
+gh run download 52446232465 --repo Only7rb-coder/android-open-mapper-raikiri2 --name openmapper-debug-apk-18
+```
+
+The downloaded `app-debug.apk` SHA-256 is `d786c72dc3f58b2fbe3d423f057631d0d8f80de1a8cfa1d26b4047d884c4414c`. These are CI build results only: no emulator, physical-device, Shizuku, live-backend, or controller end-to-end validation is implied.
 
 ---
 
