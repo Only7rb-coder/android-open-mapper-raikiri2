@@ -522,40 +522,53 @@ fun HomeScreen(
 
                 // Quick menu style: edge tab (swipe) or floating bubble (issue #30)
                 var bubbleHandle by remember { mutableStateOf(EdgeHandleOverlayView.isBubble(context)) }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                Surface(
+                    color = LabelGraphite,
+                    shape = RoundedCornerShape(14.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, LabelBorder),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(
-                        stringResource(R.string.overlay_handle_style_title),
-                        color = TextSecondary,
-                        fontSize = 12.sp,
-                        modifier = Modifier.weight(1f)
-                    )
-                    listOf(false to R.string.overlay_handle_style_edge, true to R.string.overlay_handle_style_bubble)
-                        .forEach { (isBubble, label) ->
-                            val selected = bubbleHandle == isBubble
-                            FilterChip(
-                                selected = selected,
-                                onClick = {
-                                    bubbleHandle = isBubble
-                                    EdgeHandleOverlayView.setBubble(context, isBubble)
-                                },
-                                label = { Text(stringResource(label), fontSize = 12.sp) },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = NeonCyan,
-                                    selectedLabelColor = DarkBackground,
-                                    containerColor = DarkSurface,
-                                    labelColor = TextSecondary
-                                ),
-                                border = FilterChipDefaults.filterChipBorder(
-                                    enabled = true,
-                                    selected = selected,
-                                    borderColor = if (selected) NeonCyan else DarkCardBorder
-                                )
-                            )
+                    Column(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            stringResource(R.string.overlay_handle_style_title),
+                            color = LabelTechnical,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.5.sp
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            listOf(false to R.string.overlay_handle_style_edge, true to R.string.overlay_handle_style_bubble)
+                                .forEach { (isBubble, label) ->
+                                    val selected = bubbleHandle == isBubble
+                                    FilterChip(
+                                        selected = selected,
+                                        onClick = {
+                                            bubbleHandle = isBubble
+                                            EdgeHandleOverlayView.setBubble(context, isBubble)
+                                        },
+                                        label = { Text(stringResource(label), fontSize = 12.sp) },
+                                        colors = FilterChipDefaults.filterChipColors(
+                                            selectedContainerColor = LabelAccent,
+                                            selectedLabelColor = LabelVoid,
+                                            containerColor = LabelTitanium,
+                                            labelColor = LabelSecondaryText
+                                        ),
+                                        border = FilterChipDefaults.filterChipBorder(
+                                            enabled = true,
+                                            selected = selected,
+                                            borderColor = if (selected) LabelAccent else LabelBorder
+                                        )
+                                    )
+                                }
                         }
+                    }
                 }
 
                 // Actions secondaires : mises à jour + signaler un bug
@@ -627,49 +640,56 @@ fun HomeScreen(
                     }
                 }
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                Surface(
+                    color = LabelGraphite,
+                    shape = RoundedCornerShape(14.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, LabelBorder),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            stringResource(R.string.update_beta_channel),
-                            color = TextPrimary,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium
-                        )
-                        Text(
-                            stringResource(R.string.update_beta_desc),
-                            color = TextMuted,
-                            fontSize = 10.sp
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                stringResource(R.string.update_beta_channel),
+                                color = LabelText,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Text(
+                                stringResource(R.string.update_beta_desc),
+                                color = LabelMutedText,
+                                fontSize = 10.sp
+                            )
+                        }
+                        Switch(
+                            checked = betaChannel,
+                            onCheckedChange = {
+                                betaChannel = it
+                                UpdatePreferences.setBetaEnabled(context, it)
+                                // Opting out must also retire a prerelease offer that is already
+                                // downloading; the cancelled job deletes its partial APK.
+                                if (!it && updateInfo?.isPrerelease == true) {
+                                    downloadJob?.cancel()
+                                    isDownloadingUpdate = false
+                                    downloadedApkFile?.delete()
+                                    downloadedApkFile = null
+                                    updateInfo = null
+                                    showUpdateDialog = false
+                                }
+                            },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = LabelVoid,
+                                checkedTrackColor = LabelAccent,
+                                uncheckedThumbColor = LabelSecondaryText,
+                                uncheckedTrackColor = LabelTitanium
+                            )
                         )
                     }
-                    Switch(
-                        checked = betaChannel,
-                        onCheckedChange = {
-                            betaChannel = it
-                            UpdatePreferences.setBetaEnabled(context, it)
-                            // Opting out must also retire a prerelease offer that is already
-                            // downloading; the cancelled job deletes its partial APK.
-                            if (!it && updateInfo?.isPrerelease == true) {
-                                downloadJob?.cancel()
-                                isDownloadingUpdate = false
-                                downloadedApkFile?.delete()
-                                downloadedApkFile = null
-                                updateInfo = null
-                                showUpdateDialog = false
-                            }
-                        },
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = DarkBackground,
-                            checkedTrackColor = NeonCyan,
-                            uncheckedThumbColor = TextSecondary,
-                            uncheckedTrackColor = DarkSurface
-                        )
-                    )
                 }
             }
         }

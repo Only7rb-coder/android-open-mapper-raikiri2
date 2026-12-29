@@ -125,40 +125,40 @@ fun CommunityScreen(
             TopAppBar(
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Default.Public, contentDescription = null, tint = NeonCyan)
+                        Icon(Icons.Default.Public, contentDescription = null, tint = LabelAccent)
                         Text(stringResource(R.string.community_title), fontWeight = FontWeight.Bold)
                     }
                 },
                 actions = {
                     IconButton(onClick = { loadProfiles(forceRefresh = true) }) {
-                        Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.community_refresh), tint = TextPrimary)
+                        Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.community_refresh), tint = LabelText)
                     }
                     Button(
                         onClick = { showPublishDialog = true },
-                        colors = ButtonDefaults.buttonColors(containerColor = NeonCyan),
+                        colors = ButtonDefaults.buttonColors(containerColor = LabelAccent),
                         shape = RoundedCornerShape(10.dp),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                        modifier = Modifier.padding(end = 8.dp)
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
+                        modifier = Modifier.padding(end = 8.dp).heightIn(min = 48.dp)
                     ) {
-                        Icon(Icons.Default.CloudUpload, contentDescription = null, tint = DarkBackground, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Default.CloudUpload, contentDescription = null, tint = LabelVoid, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(stringResource(R.string.community_share), color = DarkBackground, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                        Text(stringResource(R.string.community_share), color = LabelVoid, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = DarkBackground,
-                    titleContentColor = TextPrimary
+                    containerColor = LabelVoid,
+                    titleContentColor = LabelText
                 )
             )
         },
-        containerColor = DarkBackground
+        containerColor = LabelVoid
     ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(horizontal = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             // 1. Search Bar with Debounce
             OutlinedTextField(
@@ -166,24 +166,24 @@ fun CommunityScreen(
                 onValueChange = {
                     searchQuery = it
                 },
-                placeholder = { Text(stringResource(R.string.community_search_placeholder), color = TextSecondary, fontSize = 13.sp) },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = TextSecondary) },
+                placeholder = { Text(stringResource(R.string.community_search_placeholder), color = LabelSecondaryText, fontSize = 13.sp) },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = LabelSecondaryText) },
                 trailingIcon = {
                     if (searchQuery.isNotEmpty()) {
                         IconButton(onClick = {
                             searchQuery = ""
                         }) {
-                            Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.community_clear_cd), tint = TextSecondary)
+                            Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.community_clear_cd), tint = LabelSecondaryText)
                         }
                     }
                 },
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                shape = RoundedCornerShape(14.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = NeonCyan,
-                    unfocusedBorderColor = DarkCardBorder,
-                    focusedContainerColor = DarkSurface,
-                    unfocusedContainerColor = DarkSurface
+                    focusedBorderColor = LabelAccent,
+                    unfocusedBorderColor = LabelBorder,
+                    focusedContainerColor = LabelGraphite,
+                    unfocusedContainerColor = LabelGraphite
                 ),
                 singleLine = true
             )
@@ -200,15 +200,15 @@ fun CommunityScreen(
                         onClick = { selectedGameFilter = pkg },
                         label = { Text(label, fontSize = 12.sp) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = NeonCyan,
-                            selectedLabelColor = DarkBackground,
-                            containerColor = DarkSurface,
-                            labelColor = TextSecondary
+                            selectedContainerColor = LabelAccent,
+                            selectedLabelColor = LabelVoid,
+                            containerColor = LabelGraphite,
+                            labelColor = LabelSecondaryText
                         ),
                         border = FilterChipDefaults.filterChipBorder(
                             enabled = true,
                             selected = isSelected,
-                            borderColor = if (isSelected) NeonCyan else DarkCardBorder
+                            borderColor = if (isSelected) LabelAccent else LabelBorder
                         )
                     )
                 }
@@ -218,7 +218,7 @@ fun CommunityScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(DarkSurface, RoundedCornerShape(10.dp))
+                    .background(LabelGraphite, RoundedCornerShape(10.dp))
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
@@ -228,8 +228,9 @@ fun CommunityScreen(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(8.dp))
-                            .background(if (isSelected) NeonCyan else Color.Transparent)
+                            .background(if (isSelected) LabelAccent else Color.Transparent)
                             .clickable { selectedSort = sortKey }
+                            .heightIn(min = 48.dp)
                             .padding(vertical = 6.dp),
                         contentAlignment = Alignment.Center
                     ) {
@@ -237,7 +238,7 @@ fun CommunityScreen(
                             label,
                             fontSize = 11.sp,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                            color = if (isSelected) DarkBackground else TextSecondary
+                            color = if (isSelected) LabelVoid else LabelSecondaryText
                         )
                     }
                 }
@@ -245,43 +246,47 @@ fun CommunityScreen(
 
             // 4. Profiles List
             if (isLoading) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = NeonCyan)
+                Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        CircularProgressIndicator(color = LabelAccent, strokeWidth = 3.dp)
+                        Text(stringResource(R.string.community_title), color = LabelSecondaryText, fontSize = 13.sp)
+                    }
                 }
             } else if (errorMessage != null) {
                 Card(
-                    colors = CardDefaults.cardColors(containerColor = DarkCard),
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth().padding(top = 20.dp)
+                    colors = CardDefaults.cardColors(containerColor = LabelTitanium),
+                    shape = RoundedCornerShape(16.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, LabelBorder),
+                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
                 ) {
                     Column(
                         modifier = Modifier.padding(20.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(Icons.Default.CloudOff, contentDescription = null, tint = NeonPink, modifier = Modifier.size(36.dp))
-                        Text(errorMessage ?: "", color = TextSecondary, fontSize = 13.sp)
+                        Icon(Icons.Default.CloudOff, contentDescription = null, tint = LabelDanger, modifier = Modifier.size(40.dp))
+                        Text(errorMessage ?: "", color = LabelSecondaryText, fontSize = 13.sp)
                         Button(
                             onClick = { loadProfiles(forceRefresh = true) },
-                            colors = ButtonDefaults.buttonColors(containerColor = NeonCyan),
+                            colors = ButtonDefaults.buttonColors(containerColor = LabelAccent),
                             shape = RoundedCornerShape(8.dp)
                         ) {
-                            Text(stringResource(R.string.community_retry), color = DarkBackground, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.community_retry), color = LabelVoid, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
             } else if (profiles.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Box(modifier = Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Default.Inbox, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(48.dp))
-                        Text(stringResource(R.string.community_empty_title), color = TextSecondary, fontSize = 14.sp)
-                        Text(stringResource(R.string.community_empty_desc), color = NeonCyan, fontSize = 12.sp)
+                        Icon(Icons.Default.Inbox, contentDescription = null, tint = LabelSecondaryText, modifier = Modifier.size(48.dp))
+                        Text(stringResource(R.string.community_empty_title), color = LabelSecondaryText, fontSize = 14.sp)
+                        Text(stringResource(R.string.community_empty_desc), color = LabelAccent, fontSize = 12.sp)
                     }
                 }
             } else {
                 LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.fillMaxSize()
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    modifier = Modifier.weight(1f).fillMaxWidth()
                 ) {
                     itemsIndexed(
                         items = profiles,
@@ -401,13 +406,13 @@ fun CommunityProfileCard(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = DarkSurface),
+        colors = CardDefaults.cardColors(containerColor = LabelGraphite),
         shape = RoundedCornerShape(14.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, DarkCardBorder)
+        border = androidx.compose.foundation.BorderStroke(1.dp, LabelBorder)
     ) {
         Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -415,31 +420,31 @@ fun CommunityProfileCard(
                 verticalAlignment = Alignment.Top
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(profile.title ?: "", fontWeight = FontWeight.Bold, color = TextPrimary, fontSize = 15.sp)
+                    Text(profile.title ?: "", fontWeight = FontWeight.Bold, color = LabelText, fontSize = 17.sp, maxLines = 2)
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         modifier = Modifier.padding(top = 2.dp)
                     ) {
                         Surface(
-                            color = NeonCyan.copy(alpha = 0.15f),
+                            color = LabelAccent.copy(alpha = 0.15f),
                             shape = RoundedCornerShape(4.dp)
                         ) {
                             Text(
                                 profile.gameName ?: "",
-                                color = NeonCyan,
+                                color = LabelAccent,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
                         }
                         Surface(
-                            color = NeonOrange.copy(alpha = 0.15f),
+                            color = LabelTechnical.copy(alpha = 0.15f),
                             shape = RoundedCornerShape(4.dp)
                         ) {
                             Text(
                                 profile.controllerType,
-                                color = NeonOrange,
+                                color = LabelTechnical,
                                 fontSize = 10.sp,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
@@ -450,22 +455,22 @@ fun CommunityProfileCard(
                 // Import Button
                 Button(
                     onClick = onImport,
-                    colors = ButtonDefaults.buttonColors(containerColor = NeonCyan),
+                    colors = ButtonDefaults.buttonColors(containerColor = LabelAccent),
                     shape = RoundedCornerShape(8.dp),
                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                    modifier = Modifier.height(32.dp)
+                    modifier = Modifier.heightIn(min = 48.dp)
                 ) {
-                    Icon(Icons.Default.Download, contentDescription = null, tint = DarkBackground, modifier = Modifier.size(14.dp))
+                    Icon(Icons.Default.Download, contentDescription = null, tint = LabelVoid, modifier = Modifier.size(14.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text(stringResource(R.string.btn_import), color = DarkBackground, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                    Text(stringResource(R.string.btn_import), color = LabelVoid, fontWeight = FontWeight.Bold, fontSize = 11.sp)
                 }
             }
 
             if (!profile.description.isNullOrBlank()) {
-                Text(profile.description, color = TextSecondary, fontSize = 12.sp, maxLines = 2)
+                Text(profile.description, color = LabelSecondaryText, fontSize = 12.sp, maxLines = 2)
             }
 
-            HorizontalDivider(color = DarkCardBorder.copy(alpha = 0.5f), thickness = 1.dp)
+            HorizontalDivider(color = LabelBorder.copy(alpha = 0.5f), thickness = 1.dp)
 
             // Footer: Author, Downloads, Likes & Dislikes
             Row(
@@ -474,17 +479,17 @@ fun CommunityProfileCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(stringResource(R.string.community_author_prefix, profile.authorName ?: ""), color = TextSecondary, fontSize = 11.sp)
+                    Text(stringResource(R.string.community_author_prefix, profile.authorName ?: ""), color = LabelSecondaryText, fontSize = 11.sp)
                     if (dateStr.isNotEmpty()) {
-                        Text("• $dateStr", color = TextSecondary.copy(alpha = 0.6f), fontSize = 11.sp)
+                        Text("• $dateStr", color = LabelSecondaryText.copy(alpha = 0.6f), fontSize = 11.sp)
                     }
                 }
 
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     // Downloads
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Icon(Icons.Default.FileDownload, contentDescription = null, tint = TextSecondary, modifier = Modifier.size(14.dp))
-                        Text("${profile.downloadsCount}", color = TextSecondary, fontSize = 11.sp)
+                        Icon(Icons.Default.FileDownload, contentDescription = null, tint = LabelSecondaryText, modifier = Modifier.size(14.dp))
+                        Text("${profile.downloadsCount}", color = LabelSecondaryText, fontSize = 11.sp)
                     }
 
                     // Like Button
@@ -494,18 +499,19 @@ fun CommunityProfileCard(
                         modifier = Modifier
                             .clip(RoundedCornerShape(6.dp))
                             .clickable { onVote(if (profile.userVote == 1) 0 else 1) }
-                            .background(if (profile.userVote == 1) NeonGreen.copy(alpha = 0.2f) else Color.Transparent)
-                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                            .heightIn(min = 48.dp)
+                            .background(if (profile.userVote == 1) LabelTechnical.copy(alpha = 0.2f) else Color.Transparent)
+                            .padding(horizontal = 8.dp, vertical = 5.dp)
                     ) {
                         Icon(
                             Icons.Default.ThumbUp,
                             contentDescription = stringResource(R.string.community_like_cd),
-                            tint = if (profile.userVote == 1) NeonGreen else TextSecondary,
+                            tint = if (profile.userVote == 1) LabelTechnical else LabelSecondaryText,
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
                             "${profile.likesCount}",
-                            color = if (profile.userVote == 1) NeonGreen else TextSecondary,
+                            color = if (profile.userVote == 1) LabelTechnical else LabelSecondaryText,
                             fontSize = 11.sp,
                             fontWeight = if (profile.userVote == 1) FontWeight.Bold else FontWeight.Normal
                         )
@@ -518,18 +524,19 @@ fun CommunityProfileCard(
                         modifier = Modifier
                             .clip(RoundedCornerShape(6.dp))
                             .clickable { onVote(if (profile.userVote == -1) 0 else -1) }
-                            .background(if (profile.userVote == -1) NeonPink.copy(alpha = 0.2f) else Color.Transparent)
-                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                            .heightIn(min = 48.dp)
+                            .background(if (profile.userVote == -1) LabelDanger.copy(alpha = 0.2f) else Color.Transparent)
+                            .padding(horizontal = 8.dp, vertical = 5.dp)
                     ) {
                         Icon(
                             Icons.Default.ThumbDown,
                             contentDescription = stringResource(R.string.community_dislike_cd),
-                            tint = if (profile.userVote == -1) NeonPink else TextSecondary,
+                            tint = if (profile.userVote == -1) LabelDanger else LabelSecondaryText,
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
                             "${profile.dislikesCount}",
-                            color = if (profile.userVote == -1) NeonPink else TextSecondary,
+                            color = if (profile.userVote == -1) LabelDanger else LabelSecondaryText,
                             fontSize = 11.sp,
                             fontWeight = if (profile.userVote == -1) FontWeight.Bold else FontWeight.Normal
                         )
@@ -557,10 +564,10 @@ fun PublishProfileDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.community_publish_title), fontWeight = FontWeight.Bold, color = TextPrimary) },
+        title = { Text(stringResource(R.string.community_publish_title), fontWeight = FontWeight.Bold, color = LabelText) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(stringResource(R.string.community_publish_select), color = TextSecondary, fontSize = 12.sp)
+                Text(stringResource(R.string.community_publish_select), color = LabelSecondaryText, fontSize = 12.sp)
 
                 // Select profile dropdown / list
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -574,10 +581,10 @@ fun PublishProfileDialog(
                             },
                             label = { Text(prof.name, fontSize = 11.sp) },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = NeonCyan,
-                                selectedLabelColor = DarkBackground,
-                                containerColor = DarkSurface,
-                                labelColor = TextSecondary
+                                selectedContainerColor = LabelAccent,
+                                selectedLabelColor = LabelVoid,
+                                containerColor = LabelGraphite,
+                                labelColor = LabelSecondaryText
                             )
                         )
                     }
@@ -638,16 +645,16 @@ fun PublishProfileDialog(
                     }
                 },
                 enabled = selectedProfile != null && title.isNotBlank() && authorName.isNotBlank(),
-                colors = ButtonDefaults.buttonColors(containerColor = NeonCyan)
+                colors = ButtonDefaults.buttonColors(containerColor = LabelAccent)
             ) {
-                Text(stringResource(R.string.community_publish_btn), color = DarkBackground, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.community_publish_btn), color = LabelVoid, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.btn_cancel), color = TextSecondary)
+                Text(stringResource(R.string.btn_cancel), color = LabelSecondaryText)
             }
         },
-        containerColor = DarkCard
+        containerColor = LabelTitanium
     )
 }
