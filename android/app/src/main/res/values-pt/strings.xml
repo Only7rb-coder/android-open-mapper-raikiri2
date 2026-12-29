@@ -283,10 +283,10 @@
     <string name="hot_switch_hint">💡 Atalho Hot-Switch : Segure SELECT + D-Pad Cima/Baixo para trocar de perfil durante o jogo!</string>
     <string name="tab_polling_rate">⚡ Polling e Latência</string>
     <string name="polling_test_title">⚡ Analisador de Polling Rate e Latência</string>
-    <string name="polling_test_desc">Mede em tempo real a frequência dos pacotes do controle (Hz), input lag estimado e estabilidade sem fio.</string>
+    <string name="polling_test_desc">Mede a frequência observada de eventos de entrada (Hz), o intervalo médio entre eventos e sua estabilidade sem fio. Não mede a latência de ponta a ponta.</string>
     <string name="polling_live_rate">Frequência Atual</string>
     <string name="polling_peak_rate">Frequência Máx (Pico)</string>
-    <string name="polling_latency">Input Lag Estimado</string>
+    <string name="polling_latency">Intervalo medio de eventos</string>
     <string name="polling_jitter">Jitter / Estabilidade</string>
     <string name="polling_samples">Pacotes Analisados</string>
     <string name="conn_quality_usb">⚡ USB Ultrarrápido (500Hz+)</string>

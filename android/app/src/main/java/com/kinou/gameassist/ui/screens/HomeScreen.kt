@@ -167,6 +167,15 @@ fun HomeScreen(
                     // déborde à droite dès qu'un contrôle est ajouté (le sous-titre est large).
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
+                            text = "RAIKIRI II  /  BLACK LABEL",
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = LabelTechnical,
+                            letterSpacing = 1.4.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
                             text = "OpenMapper",
                             fontSize = 24.sp,
                             fontWeight = FontWeight.Bold,

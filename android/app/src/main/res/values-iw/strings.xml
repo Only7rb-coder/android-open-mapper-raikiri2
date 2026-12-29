@@ -277,10 +277,10 @@
     <string name="hot_switch_hint">💡 קיצור דרך להחלפה מהירה: החזק את SELECT + חץ למעלה/למטה ב-D-Pad כדי להחליף פרופילים תוך כדי משחק!</string>
     <string name="tab_polling_rate">⚡ קצב דגימה והשהיה</string>
     <string name="polling_test_title">⚡ ניתוח קצב דגימה ושיהוי</string>
-    <string name="polling_test_desc">מדידה בזמן אמת של קצב דגימת הבקר (Hz), שיהוי קלט משוער ויציבות החיבור האלחוטי.</string>
+    <string name="polling_test_desc">מדידה של תדירות אירועי הקלט הנצפית (Hz), המרווח הממוצע בין אירועים ויציבותם בחיבור אלחוטי. אין זו מדידת שיהוי מקצה לקצה.</string>
     <string name="polling_live_rate">קצב דגימה נוכחי</string>
     <string name="polling_peak_rate">קצב דגימה מרבי</string>
-    <string name="polling_latency">שיהוי קלט משוער</string>
+    <string name="polling_latency">מרווח אירועים ממוצע</string>
     <string name="polling_jitter">תנודות (ריצוד) / יציבות</string>
     <string name="polling_samples">חבילות נתונים שנותחו</string>
     <string name="conn_quality_usb">⚡ USB מהיר במיוחד (500Hz+)</string>

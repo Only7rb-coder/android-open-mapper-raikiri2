@@ -283,10 +283,10 @@
     <string name="hot_switch_hint">💡 Atajo Hot-Switch : ¡Mantén SELECT + D-Pad Arriba/Abajo para cambiar de perfil en partida!</string>
     <string name="tab_polling_rate">⚡ Polling y Latencia</string>
     <string name="polling_test_title">⚡ Analizador de Polling Rate y Latencia</string>
-    <string name="polling_test_desc">Mide en tiempo real la frecuencia de paquetes del mando (Hz), el input lag estimado y la estabilidad inalámbrica.</string>
+    <string name="polling_test_desc">Mide la frecuencia observada de eventos de entrada (Hz), el intervalo medio entre eventos y su estabilidad inalámbrica. No mide la latencia de extremo a extremo.</string>
     <string name="polling_live_rate">Frecuencia Actual</string>
     <string name="polling_peak_rate">Frecuencia Máx (Pico)</string>
-    <string name="polling_latency">Input Lag Estimado</string>
+    <string name="polling_latency">Intervalo medio de eventos</string>
     <string name="polling_jitter">Jitter / Estabilidad</string>
     <string name="polling_samples">Paquetes Analizados</string>
     <string name="conn_quality_usb">⚡ USB Ultrarrápido (500Hz+)</string>
