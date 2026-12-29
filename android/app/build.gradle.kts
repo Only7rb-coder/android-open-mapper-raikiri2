@@ -137,7 +137,7 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
 
     // Coroutines
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 
     // Shizuku API (Elevated ADB/Root system privileges without PC)
     val shizukuVersion = "13.1.5"
