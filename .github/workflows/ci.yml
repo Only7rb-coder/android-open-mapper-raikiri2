@@ -27,7 +27,7 @@ jobs:
         working-directory: backend
 
   android:
-    name: Android lint, tests, and debug APK
+    name: Android tests, debug APK, and lint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -48,9 +48,6 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: wrapper
-      - name: Run Android Lint
-        working-directory: android
-        run: ./gradlew lintDebug
       - name: Run Android unit tests
         working-directory: android
         run: ./gradlew testDebugUnitTest
@@ -63,3 +60,19 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+      - name: Run Android Lint
+        id: lint
+        continue-on-error: true
+        working-directory: android
+        run: ./gradlew lintDebug
+      - name: Upload Android lint report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: android-lint-report-${{ github.run_number }}
+          path: android/app/build/reports/lint-results-debug.*
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Fail CI if Android Lint found errors
+        if: steps.lint.outcome == 'failure'
+        run: exit 1

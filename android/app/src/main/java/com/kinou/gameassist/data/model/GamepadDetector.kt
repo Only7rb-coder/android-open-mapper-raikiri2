@@ -115,8 +115,12 @@ object GamepadDetector {
                     // (et remplacée) entre-temps, le résultat est ignoré.
                     val generation = batteryState.generationOf(id)
                     val percent = try {
-                        val cap = InputDevice.getDevice(id)?.batteryState?.capacity
-                        if (cap != null && cap in 0.0f..1.0f) (cap * 100).toInt() else null
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                            val cap = InputDevice.getDevice(id)?.batteryState?.capacity
+                            if (cap != null && cap in 0.0f..1.0f) (cap * 100).toInt() else null
+                        } else {
+                            null
+                        }
                     } catch (_: Throwable) {
                         null
                     }
