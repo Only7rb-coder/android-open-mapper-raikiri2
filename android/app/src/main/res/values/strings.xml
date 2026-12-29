@@ -228,7 +228,7 @@
     <string name="circ_start_btn">Start 360° Trace</string>
     <string name="circ_stop_btn">Stop 360° Trace</string>
     <string name="circ_outer_title">📊 Max Reach Calibration (Outer Deadzone)</string>
-    <string name="circ_outer_desc">Ensures diagonals and 180° flick turns reach 100% speed without being bottlenecked by gamepad housing.</string>
+    <string name="circ_outer_desc" formatted="false">Ensures diagonals and 180° flick turns reach 100% speed without being bottlenecked by gamepad housing.</string>
     <string name="circ_outer_ls">Max Reach LS: %1$.0f%%</string>
     <string name="circ_outer_rs">Max Reach RS: %1$.0f%%</string>
     <string name="circ_save_btn">Save Max Reach for Aim Modes</string>

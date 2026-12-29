@@ -217,7 +217,7 @@
     <string name="circ_start_btn">התחל מיפוי 360°</string>
     <string name="circ_stop_btn">עצור מיפוי 360°</string>
     <string name="circ_outer_title">📊 כיול טווח מקסימלי (אזור מת חיצוני)</string>
-    <string name="circ_outer_desc">מבטיח שתנועות אלכסוניות וסיבובי \"Flick\" (תנועה מהירה) של 180 מעלות יגיעו ל-100% מהירות מבלי להיעצר על ידי גוף הבקר.</string>
+    <string name="circ_outer_desc" formatted="false">מבטיח שתנועות אלכסוניות וסיבובי \"Flick\" (תנועה מהירה) של 180 מעלות יגיעו ל-100% מהירות מבלי להיעצר על ידי גוף הבקר.</string>
     <string name="circ_outer_ls">טווח מקסימלי LS (שמאל): %1$.0f%%</string>
     <string name="circ_outer_rs">טווח מקסימלי RS (ימין): %1$.0f%%</string>
     <string name="circ_save_btn">שמור טווח מקסימלי עבור מצבי כיוון</string>

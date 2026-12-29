@@ -228,7 +228,7 @@
     <string name="circ_start_btn">Démarrer le tracé 360°</string>
     <string name="circ_stop_btn">Arrêter le tracé 360°</string>
     <string name="circ_outer_title">📊 Calibrage de Portée Max (Outer Deadzone)</string>
-    <string name="circ_outer_desc">Ce réglage garantit que vos diagonales et demi-tours Flick 180° atteignent 100% de vitesse sans être limités par la coque de votre manette.</string>
+    <string name="circ_outer_desc" formatted="false">Ce réglage garantit que vos diagonales et demi-tours Flick 180° atteignent 100% de vitesse sans être limités par la coque de votre manette.</string>
     <string name="circ_outer_ls">Portée Max LS : %1$.0f%%</string>
     <string name="circ_outer_rs">Portée Max RS : %1$.0f%%</string>
     <string name="circ_save_btn">Enregistrer la portée max pour les modes de visée</string>

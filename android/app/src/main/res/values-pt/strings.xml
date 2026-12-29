@@ -217,7 +217,7 @@
     <string name="circ_start_btn">Iniciar traçado 360°</string>
     <string name="circ_stop_btn">Parar traçado 360°</string>
     <string name="circ_outer_title">📊 Calibração de Alcance Máximo (Outer Deadzone)</string>
-    <string name="circ_outer_desc">Garante que as diagonais e giros Flick 180° atinjam 100% de velocidade sem serem limitados pelo corpo do controle.</string>
+    <string name="circ_outer_desc" formatted="false">Garante que as diagonais e giros Flick 180° atinjam 100% de velocidade sem serem limitados pelo corpo do controle.</string>
     <string name="circ_outer_ls">Alcance Máx LS: %1$.0f%%</string>
     <string name="circ_outer_rs">Alcance Máx RS: %1$.0f%%</string>
     <string name="circ_save_btn">Salvar alcance máx para modos de mira</string>
