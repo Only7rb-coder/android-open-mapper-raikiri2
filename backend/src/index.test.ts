@@ -103,6 +103,62 @@ describe('verifySignature Middleware & Content-Length Handling', () => {
     expect(res.status).toBe(413);
   });
 
+  it('fails closed when persistent anti-replay storage is missing or unavailable', async () => {
+    const timestamp = Math.floor(Date.now() / 1000).toString();
+    const body = JSON.stringify({ test: 'd1-unavailable' });
+    const bodyHash = await sha256Hex(body);
+    const canonical = `POST\n/api/device/register\n${timestamp}\n${bodyHash}`;
+    const signature = await hmacSha256Hex(mockEnv.APP_SECRET, canonical);
+    const makeReq = () => new Request('http://localhost/api/device/register', {
+      method: 'POST',
+      headers: { 'x-timestamp': timestamp, 'x-signature': signature, 'content-type': 'application/json' },
+      body
+    });
+
+    resetSeenSignaturesCache();
+    const missingDb = await app.fetch(makeReq(), { APP_SECRET: mockEnv.APP_SECRET } as any, mockExecCtx as any);
+    expect(missingDb.status).toBe(503);
+
+    resetSeenSignaturesCache();
+    const failingDb = {
+      ...mockEnv,
+      DB: {
+        ...mockEnv.DB,
+        prepare: () => ({ bind: () => ({ first: async () => { throw new Error('D1 unavailable'); } }) })
+      }
+    };
+    const unavailable = await app.fetch(makeReq(), failingDb as any, mockExecCtx as any);
+    expect(unavailable.status).toBe(503);
+
+    resetSeenSignaturesCache();
+    const failingRateLimitDb = {
+      ...mockEnv,
+      DB: {
+        ...mockEnv.DB,
+        batch: async () => { throw new Error('D1 rate-limit batch unavailable'); }
+      }
+    };
+    const rateLimited = await app.fetch(makeReq(), failingRateLimitDb as any, mockExecCtx as any);
+    expect(rateLimited.status).toBe(429);
+  });
+
+  it('rejects non-canonical vote values instead of truncating or coercing them', async () => {
+    for (const vote of ['1junk', '1.7', ' 1', ['1'], { value: 1 }]) {
+      resetSeenSignaturesCache();
+      const timestamp = Math.floor(Date.now() / 1000).toString();
+      const body = JSON.stringify({ deviceToken: 'a'.repeat(64), vote });
+      const bodyHash = await sha256Hex(body);
+      const path = '/api/profiles/test-profile/vote';
+      const signature = await hmacSha256Hex(mockEnv.APP_SECRET, `POST\n${path}\n${timestamp}\n${bodyHash}`);
+      const response = await app.fetch(new Request(`http://localhost${path}`, {
+        method: 'POST',
+        headers: { 'x-timestamp': timestamp, 'x-signature': signature, 'content-type': 'application/json' },
+        body
+      }), mockEnv as any, mockExecCtx as any);
+      expect(response.status, `vote=${JSON.stringify(vote)}`).toBe(400);
+    }
+  });
+
   it('rejette les requêtes dont le corps en octets UTF-8 dépasse 32 Ko même si string.length < 32 Ko', async () => {
     // 10 000 caractères emojis = 40 000 octets (> 32 Ko) alors que length = 10 000 (< 32 768)
     const multibyteBody = '🎮'.repeat(10000);
@@ -756,5 +812,3 @@ describe('IP Anonymization & Privacy (hashIp)', () => {
     expect(capturedClientIp).toBe(await hashIp('203.0.113.195', 'secure-server-salt-not-in-apk'));
   });
 });
-
-

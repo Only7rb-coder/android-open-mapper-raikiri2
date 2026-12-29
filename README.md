@@ -3,9 +3,9 @@
 > **Fork notice:** This repository is an independent fork based on [kinou-p/android-open-mapper](https://github.com/kinou-p/android-open-mapper). See [NOTICE](NOTICE) for attribution and [LICENSE](LICENSE) for the retained upstream license. This fork is not affiliated with the upstream author or ASUS.
 
 <p align="center">
-  <b>High-performance, standalone Android gamepad keymapper powered by Shizuku.</b><br>
+  <b>Android gamepad-to-touch mapper powered by Shizuku.</b><br>
   <i>The 100% Free, Modern & Open-Source Alternative to Mantis Gamepad Pro, Panda Gamepad & Octopus.</i><br>
-  Play touch-only mobile games with any physical gamepad without root and with ultra-low latency (&lt; 0.5 ms).
+  Map Android-recognized gamepad input to touch events without rooting the device. End-to-end latency has not been benchmarked.
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@
 
 > [!WARNING]
 > **⚠️ Early Development & Alpha/Beta Notice**
-> OpenMapper is actively under **early development**. While the core mapping engine, zero-allocation input streaming, and in-game HUD editor are fully operational, you may occasionally run into unexpected bugs or device-specific quirks across different Android ROMs (MIUI/HyperOS, OneUI, ColorOS, OxygenOS, etc.).
+> OpenMapper is actively under **early development**. The repository includes a gamepad mapping engine and in-game HUD editor, but runtime behavior can vary by Android release, ROM, Shizuku state, input device, and game. Physical-device coverage is not claimed.
 > 
 > If you encounter any bugs, controller recognition issues, or have ideas for improvements, please feel free to [**Open an Issue on GitHub**](https://github.com/Only7rb-coder/android-open-mapper-raikiri2/issues) with your device model, controller model, and Android version!
 
@@ -29,7 +29,7 @@
 
 ## ⚡ Quick Start & Installation
 
-Getting started takes less than 2 minutes. **100% PC-Free & No Root Required — everything is set up directly on your phone.**
+**No root is required.** Shizuku can be started on-phone on supported Android versions or through ADB from a computer.
 
 ### Step 1: Download the App
 1. Go to the [**Latest Releases**](https://github.com/Only7rb-coder/android-open-mapper-raikiri2/releases/latest) page.
@@ -85,12 +85,12 @@ OpenMapper requires **Shizuku** to inject touch events into games with high-spee
 ## ✨ Key Features & Highlights
 
 ### 🏎️ High-Performance Mapping Engine
-  - **Ultra-Low Latency (< 0.5 ms)**: Direct Linux `/dev/input/event*` binary stream parsing with zero memory allocation and zero garbage collection overhead.
-  - **120 Hz – 240 Hz Real-Time Loop**: High-priority dedicated engine thread synchronized with modern high-refresh-rate gaming screens.
+  - **Linux input event processing**: Reads Android/Linux input event streams and maps events to injected touch actions. No end-to-end latency benchmark is published.
+  - **Configurable engine polling loop**: The source clamps configured polling to 30–240 Hz; achieved rates vary by device and workload and have not been benchmarked here.
   - **Seamless 360° Camera**: Dual-pointer handoff technology eliminating screen edge locks and angle snapping during continuous 360° rotations.
   - **Dynamic Flick & Boost Curve**: Micro-precision center deadzone combined with instant 180° turn acceleration at outer stick reach.
   - **Twin-Stick Right Stick Mode**: Turn the right stick into a second on-screen joystick (direction × deflection × radius) instead of a swipe camera, for twin-stick and MOBA-style games.
-  - **Hide Controller from the Game**: Optionally grab the physical controller exclusively over Shizuku, so games with partial native controller support cannot fight the mapping.
+  - **Optional exclusive input capture**: Attempts to grab the evdev device through Shizuku; availability depends on device permissions and kernel support, and grab failure is not yet surfaced as a reliable UI status.
 
 ### 🎯 Tactical Assists & Aim Enhancements
   - **Organic Jiggle Strafe**: Automated left/right dodge patterns during weapon fire with randomized feints and humanized timing variations.
@@ -119,7 +119,11 @@ OpenMapper requires **Shizuku** to inject touch events into games with high-spee
 
 ## 🗺️ Roadmap & Planned Features
 
-Check out our [**TODO.md**](TODO.md) roadmap for upcoming features and technical improvements (e-Sport Macros, MOBA-Style Controls, Radial Menus, Per-App Auto-Switching, Advanced Community Filters, Adaptive Polling, and more).
+See [**TODO.md**](TODO.md) for the current feature backlog. It includes shipped items for historical traceability; MOBA-style aim controls and two-button combos are already implemented, not upcoming.
+
+### Controller validation status
+
+Raikiri II compatibility has **not** been verified for USB-C, 2.4 GHz receiver, or Bluetooth transport. The shipped verified-controller registry is intentionally empty; no Raikiri II hardware identifiers or transport capabilities are claimed. Generic Android/Linux gamepad input handling is implemented, but this is not evidence that a specific controller or transport works on a given device.
 
 
 ---
@@ -143,7 +147,11 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 
 ### Release builds and signing
 
-The GitHub Release workflow requires the `APP_SECRET` repository/environment secret because the existing Gradle release variant refuses to build without it. For a signed APK, also configure `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_PASSWORD`, and `KEY_ALIAS`. If no keystore is configured, the workflow can produce an **unsigned** release APK; it labels this fallback in the job log. Unsigned APKs do not establish publisher authenticity and should not be distributed as trusted releases. See [REFACTOR_PLAN.md](REFACTOR_PLAN.md) for the staged architecture plan and Raikiri II capture requirements.
+The GitHub Release workflow requires the `APP_SECRET` repository/environment secret because the existing Gradle release variant refuses to build without it. Version-tag releases additionally require `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, and `KEY_ALIAS`; set `KEY_PASSWORD` too if the key password differs from the store password. The workflow verifies the APK signature before publishing. A manually dispatched artifact-only build on a non-tag ref may be unsigned and is not published as a GitHub Release. Unsigned APKs do not establish publisher authenticity. See [REFACTOR_PLAN.md](REFACTOR_PLAN.md) for the staged architecture plan and Raikiri II capture requirements.
+
+### Automated verification
+
+GitHub Actions run [#17](https://github.com/Only7rb-coder/android-open-mapper-raikiri2/actions/runs/52437085487) at commit `8619babc33eadf937143e4817efac3403d3fe48f` passed backend tests, Android JVM unit tests, `assembleDebug`, and Android lint. The workflow publishes a downloadable APK artifact on that run. No emulator, physical-device, Shizuku, or controller end-to-end validation is implied by those results.
 
 ---
 

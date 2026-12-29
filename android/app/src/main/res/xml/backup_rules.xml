@@ -3,4 +3,5 @@
     <include domain="sharedpref" path="."/>
     <exclude domain="sharedpref" path="openmapper_device_token.xml"/>
     <include domain="file" path="profiles/"/>
+    <include domain="file" path="screenshots/"/>
 </full-backup-content>

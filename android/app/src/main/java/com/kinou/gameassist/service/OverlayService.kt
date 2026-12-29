@@ -233,7 +233,13 @@ class OverlayService : LifecycleService() {
                         @Suppress("DEPRECATION")
                         intent.getParcelableExtra(android.bluetooth.BluetoothDevice.EXTRA_DEVICE)
                     }
-                    val devClass = device?.bluetoothClass
+                    // bluetoothClass is guarded by BLUETOOTH_CONNECT on Android 12+.
+                    // Disconnect cleanup must remain safe when the user denied that optional permission.
+                    val devClass = try {
+                        device?.bluetoothClass
+                    } catch (_: SecurityException) {
+                        null
+                    }
                     val isGamepadOrPeripheral = devClass?.let {
                         it.majorDeviceClass == android.bluetooth.BluetoothClass.Device.Major.PERIPHERAL ||
                         it.deviceClass == 0x0504 || // Gamepad

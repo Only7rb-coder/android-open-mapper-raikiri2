@@ -23,6 +23,9 @@ jobs:
           cache-dependency-path: backend/package-lock.json
       - run: npm ci
         working-directory: backend
+      - name: Audit backend dependencies
+        run: npm audit --audit-level=moderate
+        working-directory: backend
       - run: npm test
         working-directory: backend
 

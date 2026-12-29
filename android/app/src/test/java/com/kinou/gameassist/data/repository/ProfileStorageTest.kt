@@ -115,6 +115,22 @@ class ProfileStorageTest {
     }
 
     @Test
+    fun failedProfileFileDeletionDoesNotEvictTheCachedProfile() {
+        val repo = openRepository()
+        assertTrue(repo.saveProfile(sample()))
+        val profilePath = File(profilesDir, "my_profile.json")
+        assertTrue(profilePath.delete())
+        assertTrue(profilePath.mkdir())
+        val blocker = File(profilePath, "prevent-delete")
+        blocker.writeText("keep directory non-empty")
+        assertTrue(blocker.isFile)
+
+        assertFalse(repo.deleteProfile("my_profile"))
+
+        assertNotNull(repo.getProfile("my_profile"))
+    }
+
+    @Test
     fun aBrokenFileDoesNotHideTheOtherProfiles() {
         openRepository().saveProfile(sample())
         writeFile("broken.json", "{ this is not json")

@@ -290,14 +290,16 @@ class ProfileRepository internal constructor(context: Context) {
         if (!SAFE_ID_REGEX.matches(id)) return false
         synchronized(fileLock) {
             val existing = getProfile(id)
+            val file = getProfileFile(id)
+            val deleted = file?.delete() ?: false
+            if (!deleted) return false
+
+            profileCache.remove(id)
             if (existing?.customScreenshotPath != null) {
                 ScreenshotManager.deleteScreenshot(context, existing.customScreenshotPath)
             }
-            profileCache.remove(id)
-            val file = getProfileFile(id)
-            val deleted = file?.delete() ?: false
             updateFlowLocked()
-            return deleted
+            return true
         }
     }
 

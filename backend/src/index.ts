@@ -197,8 +197,13 @@ const verifySignature = async (c: any, next: any) => {
     return c.json({ success: false, error: 'Trop de requêtes signées (veuillez patienter)' }, 429);
   }
 
-  // Échelon 2 : barrière atomique multi-régions persistée dans la base D1
-  if (c.env.DB) {
+  // Échelon 2 : barrière atomique multi-régions persistée dans la base D1.
+  // Mutations cannot proceed when persistent replay protection is unavailable.
+  if (!c.env.DB) {
+    console.error('[Anti-Replay] D1 non configuré — rejet des routes protégées');
+    return c.json({ error: 'Service anti-rejeu temporairement indisponible' }, 503);
+  }
+  {
     try {
       const nowMs = Date.now();
       const sigKey = `sig:${signature}`;
@@ -225,6 +230,7 @@ const verifySignature = async (c: any, next: any) => {
       }
     } catch (dbErr: any) {
       console.error('[Anti-Replay] Erreur vérification D1:', dbErr);
+      return c.json({ error: 'Service anti-rejeu temporairement indisponible' }, 503);
     }
   }
 
@@ -595,8 +601,8 @@ async function checkRateLimit(
     };
   } catch (err) {
     console.error('[RateLimit Error]', err);
-    // Fail-open on database rate_limits lookup error to avoid service disruption
-    return { allowed: true, remaining: maxRequests, retryAfterSec: 0 };
+    // Fail closed: a D1 outage must not silently disable the configured quota.
+    return { allowed: false, remaining: 0, retryAfterSec: 60 };
   }
 }
 
@@ -668,7 +674,8 @@ async function checkMultiRateLimits(
     return { allowed: true };
   } catch (err) {
     console.error('[MultiRateLimit Error]', err);
-    return { allowed: true };
+    // Fail closed: callers reject the request instead of bypassing every limit in the batch.
+    return { allowed: false, error: 'Service de limitation temporairement indisponible', retryAfterSec: 60 };
   }
 }
 
@@ -949,7 +956,9 @@ app.post('/api/profiles/:id/vote', verifySignature, async (c) => {
       return c.json({ success: false, error: 'Identité d\'appareil invalide ou paramètre de vote manquant' }, 400);
     }
 
-    const voteVal = parseInt(vote, 10);
+    const voteVal = typeof vote === 'number'
+      ? vote
+      : (typeof vote === 'string' && /^(?:-1|0|1)$/.test(vote) ? Number(vote) : Number.NaN);
     if (![1, -1, 0].includes(voteVal)) {
       return c.json({ success: false, error: 'Vote must be 1, -1 or 0' }, 400);
     }
@@ -1522,4 +1531,3 @@ export default {
     }
   },
 };
-
