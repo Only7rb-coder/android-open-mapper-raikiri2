@@ -179,7 +179,7 @@ fun HomeScreen(
                             text = "OpenMapper",
                             fontSize = 24.sp,
                             fontWeight = FontWeight.Bold,
-                            color = NeonCyan,
+                            color = LabelAccent,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -354,23 +354,39 @@ fun HomeScreen(
                     )
                 }
 
-                // 3. Profile Selection Card
+                // Active mapping profile and live service state
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(containerColor = DarkCard),
                     shape = RoundedCornerShape(16.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, DarkCardBorder)
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        if (isServiceRunning) LabelSuccess.copy(alpha = 0.65f) else DarkCardBorder
+                    )
                 ) {
-                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(stringResource(R.string.active_profile_label), fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(
+                                    stringResource(R.string.active_profile_label),
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = TextPrimary
+                                )
+                                Text(
+                                    if (isServiceRunning) stringResource(R.string.btn_stop_overlay) else stringResource(R.string.btn_launch_overlay),
+                                    color = if (isServiceRunning) LabelSuccess else LabelTechnical,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 0.8.sp
+                                )
+                            }
                             Text(
                                 stringResource(R.string.edit_profile_action),
-                                color = NeonCyan,
+                                color = LabelAccent,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.clickable { onNavigateToProfiles() }
@@ -379,21 +395,60 @@ fun HomeScreen(
 
                         selectedProfile?.let { prof ->
                             Surface(
-                                color = DarkSurface,
+                                color = if (isServiceRunning) LabelSuccess.copy(alpha = 0.08f) else DarkSurface,
                                 shape = RoundedCornerShape(12.dp),
+                                border = androidx.compose.foundation.BorderStroke(
+                                    1.dp,
+                                    if (isServiceRunning) LabelSuccess.copy(alpha = 0.25f) else DarkCardBorder
+                                ),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(12.dp),
+                                    modifier = Modifier.padding(14.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
-                                    Icon(Icons.Default.Gamepad, contentDescription = null, tint = NeonCyan, modifier = Modifier.size(32.dp))
-                                    Column {
-                                        Text(prof.name, fontWeight = FontWeight.Bold, color = TextPrimary, fontSize = 16.sp)
-                                        Text(prof.packageName, color = TextSecondary, fontSize = 12.sp, maxLines = 1)
+                                    Icon(
+                                        Icons.Default.Gamepad,
+                                        contentDescription = null,
+                                        tint = if (isServiceRunning) LabelSuccess else LabelAccent,
+                                        modifier = Modifier.size(30.dp)
+                                    )
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(prof.name, fontWeight = FontWeight.Bold, color = TextPrimary, fontSize = 16.sp, maxLines = 1)
+                                        Text(prof.packageName, color = TextSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     }
                                 }
+                            }
+                        } ?: Text(
+                            stringResource(R.string.edit_profile_action),
+                            color = TextSecondary,
+                            fontSize = 12.sp
+                        )
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            OutlinedButton(
+                                onClick = onNavigateToProfiles,
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.weight(1f).height(40.dp),
+                                contentPadding = PaddingValues(horizontal = 8.dp)
+                            ) {
+                                Icon(Icons.Default.Tune, contentDescription = null, tint = LabelAccent, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(stringResource(R.string.edit_profile_action), color = LabelAccent, fontSize = 12.sp, maxLines = 1)
+                            }
+                            OutlinedButton(
+                                onClick = onNavigateToTest,
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.weight(1f).height(40.dp),
+                                contentPadding = PaddingValues(horizontal = 8.dp)
+                            ) {
+                                Icon(Icons.Default.SportsEsports, contentDescription = null, tint = LabelTechnical, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(stringResource(R.string.gamepad_btn_test), color = LabelTechnical, fontSize = 12.sp, maxLines = 1)
                             }
                         }
                     }
