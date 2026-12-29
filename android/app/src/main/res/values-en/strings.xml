@@ -293,6 +293,12 @@
     <string name="gyro_smoothing_label">Gyro smoothing</string>
     <string name="hot_switch_hint">💡 Hot-Switch Shortcut: Hold SELECT + D-Pad Up/Down to switch profiles mid-game!</string>
     <string name="tab_polling_rate">⚡ Polling &amp; Latency</string>
+    <string name="hud_auto_studio">Auto Studio</string>
+    <string name="hud_auto_studio_title">Auto Studio — layout proposal</string>
+    <string name="hud_auto_studio_description">Generate a proposed layout from this profile. Existing controller assignments are preserved; review the result before applying it.</string>
+    <string name="hud_auto_studio_issues">Layout issues: %1$d · controls moved by optimization: %2$d</string>
+    <string name="hud_auto_studio_apply">Apply proposal</string>
+    <string name="hud_auto_studio_cancel">Keep editing</string>
     <string name="polling_test_title">⚡ Polling Rate &amp; Latency Analyzer</string>
     <string name="polling_test_desc">Measures observed input-event frequency (Hz), average event interval, and wireless event stability. This is not an end-to-end latency measurement.</string>
     <string name="polling_live_rate">Live Polling Rate</string>

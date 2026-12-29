@@ -276,6 +276,12 @@
     <string name="gyro_smoothing_label">החלקת ג׳ירו</string>
     <string name="hot_switch_hint">💡 קיצור דרך להחלפה מהירה: החזק את SELECT + חץ למעלה/למטה ב-D-Pad כדי להחליף פרופילים תוך כדי משחק!</string>
     <string name="tab_polling_rate">⚡ קצב דגימה והשהיה</string>
+    <string name="hud_auto_studio">סטודיו אוטומטי</string>
+    <string name="hud_auto_studio_title">סטודיו אוטומטי — הצעת פריסה</string>
+    <string name="hud_auto_studio_description">יצירת הצעת פריסה לפרופיל זה. שיוכי הבקר נשמרים; יש לבדוק את התוצאה לפני היישום.</string>
+    <string name="hud_auto_studio_issues">בעיות בפריסה: %1$d · פקדים שהוזזו: %2$d</string>
+    <string name="hud_auto_studio_apply">החלת ההצעה</string>
+    <string name="hud_auto_studio_cancel">המשך עריכה</string>
     <string name="polling_test_title">⚡ ניתוח קצב דגימה ושיהוי</string>
     <string name="polling_test_desc">מדידה של תדירות אירועי הקלט הנצפית (Hz), המרווח הממוצע בין אירועים ויציבותם בחיבור אלחוטי. אין זו מדידת שיהוי מקצה לקצה.</string>
     <string name="polling_live_rate">קצב דגימה נוכחי</string>

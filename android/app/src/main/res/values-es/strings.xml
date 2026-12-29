@@ -282,6 +282,12 @@
     <string name="gyro_smoothing_label">Suavizado del giroscopio</string>
     <string name="hot_switch_hint">💡 Atajo Hot-Switch : ¡Mantén SELECT + D-Pad Arriba/Abajo para cambiar de perfil en partida!</string>
     <string name="tab_polling_rate">⚡ Polling y Latencia</string>
+    <string name="hud_auto_studio">Estudio automático</string>
+    <string name="hud_auto_studio_title">Estudio automático — propuesta de diseño</string>
+    <string name="hud_auto_studio_description">Genera una propuesta para este perfil. Se conservan las asignaciones del mando; revisa el resultado antes de aplicarlo.</string>
+    <string name="hud_auto_studio_issues">Problemas de diseño: %1$d · controles recolocados: %2$d</string>
+    <string name="hud_auto_studio_apply">Aplicar propuesta</string>
+    <string name="hud_auto_studio_cancel">Seguir editando</string>
     <string name="polling_test_title">⚡ Analizador de Polling Rate y Latencia</string>
     <string name="polling_test_desc">Mide la frecuencia observada de eventos de entrada (Hz), el intervalo medio entre eventos y su estabilidad inalámbrica. No mide la latencia de extremo a extremo.</string>
     <string name="polling_live_rate">Frecuencia Actual</string>
