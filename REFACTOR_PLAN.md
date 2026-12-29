@@ -1,0 +1,84 @@
+# Refactor plan and implementation status
+
+This document distinguishes implemented changes from proposed follow-on work. The upstream repository currently has one Android Gradle module (`:app`); it is not yet a multi-module application.
+
+## Proposed repository/module map
+
+```text
+.github/
+  workflows/{ci.yml,release.yml,e2e.yml}
+  dependabot.yml
+android/
+  app/                    # Existing Android entry point, Compose UI, overlay service
+  core-input/             # Proposed: normalized input event model, response curves, pipelines
+  core-shizuku/           # Proposed: binder lifecycle, permission state machine, injection boundary
+  overlay-hud/            # Proposed: HUD rendering/editor and overlay lifecycle
+  feature-profiles/       # Proposed: profile CRUD, JSON import/export, game associations
+  feature-diagnostics/    # Proposed: InputDevice capture, inspector, support bundles
+backend/                  # Existing Cloudflare Worker; retain separate tests and deployment
+NOTICE
+LICENSE
+README.md
+REFACTOR_PLAN.md
+```
+
+Move code in incremental, compile-tested slices. Avoid a large package/module migration before module APIs and ownership are stable. Keep Android framework-dependent adapters at module edges; make normalization, matching, persistence validation, and lifecycle transition rules independently unit-testable.
+
+## Implemented in this change
+
+- Added `ControllerRegistry.kt`: exact VID/PID plus transport matching; registry intentionally ships empty until real captures are independently verified.
+- Added JVM tests for exact matching, transport isolation, unknown transport behavior, and rejecting zero IDs / missing evidence.
+- Added CI, release, and Dependabot workflows. Android CI runs lint, existing JVM tests and assembles a debug APK artifact; backend tests remain included.
+- Added this plan and upstream attribution in `NOTICE`; README now identifies this as a fork.
+
+## Architecture and UX decisions
+
+1. Keep input normalization deterministic and pure: reject non-finite inputs, clamp ranges, apply radial deadzone, remap remaining magnitude, then apply a selectable response curve. Test each stage at center, boundary and saturation.
+2. Add `ControllerProfileMatch` as explicit verified configuration. Do not infer a device identity from marketing name alone and never treat absent IDs as wildcards. Allow multiple transport entries for one retail controller.
+3. Keep Shizuku binder callbacks as the authoritative lifecycle source. Represent DEAD, RUNNING_UNAUTHORIZED and RUNNING_AUTHORIZED explicitly; clear active pointer/key state on binder death, reconnect system-service wrappers after binder receipt, and fall back to a permission/readiness prompt if overlay permission disappears.
+4. Route logs through an allowlist: no binder objects, raw device descriptors, tokens, signing secrets or unbounded input payloads in normal logs. Diagnostics may show device metadata locally only after clear user intent; exported reports should redact descriptors by default.
+5. UI direction: adaptive OLED dark surfaces, Material 3 semantic colors, accessible focus/contrast, edge-to-edge safe insets, readiness wizard with actionable Shizuku/overlay states, and a diagnostic screen that labels polling estimates as estimates. Add zoom/reset/snapping only after editor state and persistence can be tested independently.
+6. Preserve existing profile JSON compatibility; introduce new optional fields with defaults and migration tests before changing profile schemas.
+
+## ASUS ROG Raikiri II: exact caveats and capture protocol
+
+No VID/PID is asserted here. The same controller can enumerate with different IDs, descriptors, axis ranges and button codes over USB-C, a 2.4 GHz receiver, and Bluetooth. Do not merge those variants until a capture exists for each mode and firmware version.
+
+A capture should record, with the controller connected in exactly one transport mode:
+
+- Android `InputDevice` name, descriptor, vendorId, productId, sources, motion ranges (axis, min, max, flat, fuzz, resolution), and observed keycodes;
+- Android version, device model, controller firmware and transport details;
+- Shizuku `getevent -pl` output and `/proc/bus/input/devices` block when available, with personally identifying serial/address fields removed before sharing;
+- trigger travel in analog mode and trigger switch mode; test calibration from rest through full pull and report raw min/max. Store these as separate mode presets only after observed;
+- TMR stick center/noise, extrema, circularity and response samples. A calibration or response curve must be measured, not assumed from the TMR branding;
+- rear-button behavior. If Android exposes a rear keycode, record it. Otherwise document that hardware remapping exposes a face/menu key and the mapper cannot distinguish the rear paddle from that remapped key.
+
+The runtime InputDevice inspector should provide an explicit “Capture connected controller” action, show this metadata locally, and export a redacted JSON record. Standard Android APIs do not expose the complete raw HID report descriptor on all devices; obtaining one may require an authorized host-side USB/HID capture. Treat unavailable report data as unavailable rather than fabricating it.
+
+## Planned implementation slices
+
+- `:core-input`: extract existing deadzone/range math, add curve and trigger normalization policies and property/edge tests.
+- `:core-shizuku`: move `ShizukuManager` behind a lifecycle state machine and narrow binder-facing interfaces; test transition sequences and reconnection/failure paths.
+- `:overlay-hud`: isolate overlay permissions, editor state, snapping/grid and zoom behavior from Activities.
+- `:feature-profiles`: add validated import/export and migration compatibility tests; preserve unknown/optional fields safely.
+- `:feature-diagnostics`: capture Android metadata and provide a redacted export workflow, including per-transport Raikiri II evidence records.
+- UI redesign: readiness wizard, accessible OLED theme, inspector screen, and controller layout graphic based only on verified button names; integrate in small screens rather than a full rewrite.
+
+## Verification
+
+From repository root:
+
+```bash
+cd android
+./gradlew lintDebug testDebugUnitTest assembleDebug
+```
+
+Backend (Node 22):
+
+```bash
+cd backend
+npm ci
+npm test
+```
+
+For a release APK, configure `APP_SECRET`. Configure `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_PASSWORD`, and `KEY_ALIAS` for signed output. The release workflow permits an unsigned release APK only when no keystore secret is configured; that fallback is explicitly labeled in workflow output and must not be distributed as a trusted signed build.
