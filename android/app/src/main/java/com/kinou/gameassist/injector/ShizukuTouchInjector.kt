@@ -9,7 +9,7 @@ import android.view.MotionEvent
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
-open class ShizukuTouchInjector {
+open class ShizukuTouchInjector : TouchInjector {
     companion object {
         private const val TAG = "ShizukuTouchInjector"
     }
@@ -18,8 +18,8 @@ open class ShizukuTouchInjector {
     private val pointerPool = PointerPool()
     private val lock = ReentrantLock()
 
-    var screenWidth: Int = 2400
-    var screenHeight: Int = 1080
+    override var screenWidth: Int = 2400
+    override var screenHeight: Int = 1080
 
     private var downTime: Long = 0L
 
@@ -28,12 +28,12 @@ open class ShizukuTouchInjector {
     private var injectedRejected = 0L
 
     /** Number of events accepted by InputManager since the last connect. */
-    fun acceptedCount(): Long = injectedAccepted
+    override fun acceptedCount(): Long = injectedAccepted
 
     /** Number of events rejected by InputManager since the last connect. */
-    fun rejectedCount(): Long = injectedRejected
+    override fun rejectedCount(): Long = injectedRejected
 
-    open fun connect(): Boolean {
+    override fun connect(): Boolean {
         val binder = ShizukuManager.getInputBinder() ?: return false
         helper = IInputManagerHelper(binder)
         injectedAccepted = 0
@@ -42,7 +42,7 @@ open class ShizukuTouchInjector {
         return true
     }
 
-    open fun isConnected(): Boolean = helper != null
+    override fun isConnected(): Boolean = helper != null
 
     /**
      * Logs injection failures without leaking exception messages (which may contain binder
@@ -110,14 +110,14 @@ open class ShizukuTouchInjector {
         event.recycle()
     }
 
-    open fun setScreenResolution(w: Int, h: Int) {
+    override fun setScreenResolution(w: Int, h: Int) {
         lock.withLock {
             screenWidth = maxOf(w, h)
             screenHeight = minOf(w, h)
         }
     }
 
-    open fun touchDown(pointerId: Int, x: Float, y: Float, pressure: Float? = null) {
+    override fun touchDown(pointerId: Int, x: Float, y: Float, pressure: Float?) {
         lock.withLock {
             val h = helper ?: return
 
@@ -162,7 +162,7 @@ open class ShizukuTouchInjector {
         }
     }
 
-    open fun touchMove(pointerId: Int, x: Float, y: Float, pressure: Float? = null) {
+    override fun touchMove(pointerId: Int, x: Float, y: Float, pressure: Float?) {
         lock.withLock {
             val h = helper ?: return
             if (!pointerPool.contains(pointerId)) return
@@ -197,7 +197,7 @@ open class ShizukuTouchInjector {
     }
 
     /** Cancels the entire gesture; Android's ACTION_CANCEL is not scoped to one pointer. */
-    open fun cancelTouch(pointerId: Int, x: Float? = null, y: Float? = null) {
+    override fun cancelTouch(pointerId: Int, x: Float?, y: Float?) {
         lock.withLock {
             val h = helper ?: return
             if (!pointerPool.contains(pointerId)) return
@@ -236,7 +236,7 @@ open class ShizukuTouchInjector {
         }
     }
 
-    open fun touchUp(pointerId: Int, x: Float? = null, y: Float? = null) {
+    override fun touchUp(pointerId: Int, x: Float?, y: Float?) {
         lock.withLock {
             val h = helper ?: return
             if (!pointerPool.contains(pointerId)) return
@@ -279,7 +279,7 @@ open class ShizukuTouchInjector {
         }
     }
 
-    open fun releaseAll() {
+    override fun releaseAll() {
         lock.withLock {
             val h = helper ?: return
             if (pointerPool.getActiveCount() == 0) return
@@ -314,10 +314,10 @@ open class ShizukuTouchInjector {
      * Atomically executes a dual-pointer handoff (touchDown on nextPointer + touchUp on oldPointer)
      * within a single lock critical section, eliminating race conditions during continuous 360° camera rotation.
      */
-    open fun handoff(
+    override fun handoff(
         downPointerId: Int, downX: Float, downY: Float,
         upPointerId: Int, upX: Float, upY: Float,
-        downPressure: Float? = null
+        downPressure: Float?
     ) {
         lock.withLock {
             val h = helper ?: return
@@ -406,7 +406,7 @@ open class ShizukuTouchInjector {
      * heap allocation occurs), then clears the local pool. Errors on these preventive cancels are
      * ignored so a bind that isn't ready yet isn't torn down.
      */
-    open fun resetAllPointers() {
+    override fun resetAllPointers() {
         lock.withLock {
             val h = helper ?: return
             val now = SystemClock.uptimeMillis()

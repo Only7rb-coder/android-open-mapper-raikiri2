@@ -290,6 +290,9 @@ class LinuxInputReaderTest {
         assertEquals("BUTTON_SELECT", BinaryInputParser.evKeyToButtonName(0x013a))
         assertEquals("DPAD_UP", BinaryInputParser.evKeyToButtonName(0x0220))
         assertEquals("DPAD_DOWN", BinaryInputParser.evKeyToButtonName(0x0221))
+        for (code in 0x02c6..0x02cf) {
+            assertEquals("BUTTON_TRIGGER_HAPPY${code - 0x02c0 + 1}", BinaryInputParser.evKeyToButtonName(code))
+        }
         assertNull(BinaryInputParser.evKeyToButtonName(0x9999))
     }
 

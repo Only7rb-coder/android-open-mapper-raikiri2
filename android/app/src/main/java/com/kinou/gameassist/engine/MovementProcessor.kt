@@ -1,14 +1,14 @@
 package com.kinou.gameassist.engine
 
 import com.kinou.gameassist.data.model.JoystickConfig
-import com.kinou.gameassist.injector.ShizukuTouchInjector
+import com.kinou.gameassist.injector.TouchInjector
 import kotlin.random.Random
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
 
 class MovementProcessor(
-    private val injector: ShizukuTouchInjector,
+    private val injector: TouchInjector,
     @Volatile var config: JoystickConfig = JoystickConfig()
 ) {
     companion object {

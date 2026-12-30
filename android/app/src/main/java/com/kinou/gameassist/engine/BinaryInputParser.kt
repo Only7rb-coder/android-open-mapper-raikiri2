@@ -352,6 +352,18 @@ object BinaryInputParser {
             0x0101 -> "BUTTON_B"
             0x0102 -> "BUTTON_X"
 
+            // Distinct Linux BTN_TRIGGER_HAPPY codes beyond legacy P1-P4 aliases.
+            0x02c6 -> "BUTTON_TRIGGER_HAPPY7"
+            0x02c7 -> "BUTTON_TRIGGER_HAPPY8"
+            0x02c8 -> "BUTTON_TRIGGER_HAPPY9"
+            0x02c9 -> "BUTTON_TRIGGER_HAPPY10"
+            0x02ca -> "BUTTON_TRIGGER_HAPPY11"
+            0x02cb -> "BUTTON_TRIGGER_HAPPY12"
+            0x02cc -> "BUTTON_TRIGGER_HAPPY13"
+            0x02cd -> "BUTTON_TRIGGER_HAPPY14"
+            0x02ce -> "BUTTON_TRIGGER_HAPPY15"
+            0x02cf -> "BUTTON_TRIGGER_HAPPY16"
+
             else -> null
         }
     }

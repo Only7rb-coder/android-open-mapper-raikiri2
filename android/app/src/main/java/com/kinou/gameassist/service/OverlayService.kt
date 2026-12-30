@@ -27,6 +27,7 @@ import com.kinou.gameassist.engine.TacticalKind
 import com.kinou.gameassist.injector.ShizukuManager
 import com.kinou.gameassist.injector.ShizukuStatus
 import com.kinou.gameassist.injector.ShizukuTouchInjector
+import com.kinou.gameassist.injector.TouchInjector
 import com.kinou.gameassist.ui.overlay.CursorOverlayView
 import com.kinou.gameassist.ui.overlay.EdgeHandleOverlayView
 import com.kinou.gameassist.ui.overlay.HudEditorOverlayView
@@ -85,7 +86,7 @@ class OverlayService : LifecycleService() {
 
     private lateinit var windowManager: WindowManager
     private lateinit var repository: ProfileRepository
-    private lateinit var injector: ShizukuTouchInjector
+    private lateinit var injector: TouchInjector
     private lateinit var hapticManager: com.kinou.gameassist.engine.HapticManager
     private lateinit var engine: GamepadEngine
 

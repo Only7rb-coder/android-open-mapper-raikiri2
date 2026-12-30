@@ -4,7 +4,7 @@ import com.kinou.gameassist.data.model.ButtonConfig
 import com.kinou.gameassist.data.model.ButtonMode
 import com.kinou.gameassist.data.model.ButtonRole
 import com.kinou.gameassist.data.model.GameSettings
-import com.kinou.gameassist.injector.ShizukuTouchInjector
+import com.kinou.gameassist.injector.TouchInjector
 import kotlinx.coroutines.*
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentLinkedQueue
@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.random.Random
 
 class ButtonProcessor(
-    private val injector: ShizukuTouchInjector,
+    private val injector: TouchInjector,
     private val scope: CoroutineScope,
     var hapticManager: HapticManager? = null
 ) {

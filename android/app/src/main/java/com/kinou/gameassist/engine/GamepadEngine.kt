@@ -10,7 +10,7 @@ import com.kinou.gameassist.data.model.CameraConfig
 import com.kinou.gameassist.data.model.GamepadDetector
 import com.kinou.gameassist.data.model.GyroActivation
 import com.kinou.gameassist.data.model.GameProfile
-import com.kinou.gameassist.injector.ShizukuTouchInjector
+import com.kinou.gameassist.injector.TouchInjector
 import com.kinou.gameassist.util.InputDeviceCallbacks
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.StateFlow
@@ -25,7 +25,7 @@ internal fun rightStickAims(rx: Float, ry: Float, camera: CameraConfig): Boolean
 
 class GamepadEngine(
     private val context: Context,
-    private val injector: ShizukuTouchInjector,
+    private val injector: TouchInjector,
     private val scope: CoroutineScope,
     val hapticManager: HapticManager? = null
 ) {
@@ -795,6 +795,14 @@ class GamepadEngine(
             KeyEvent.KEYCODE_BUTTON_2, KeyEvent.KEYCODE_BUTTON_6, KeyEvent.KEYCODE_BUTTON_Z -> "BUTTON_PADDLE2"
             KeyEvent.KEYCODE_BUTTON_3, KeyEvent.KEYCODE_BUTTON_7 -> "BUTTON_PADDLE3"
             KeyEvent.KEYCODE_BUTTON_4, KeyEvent.KEYCODE_BUTTON_8 -> "BUTTON_PADDLE4"
+            KeyEvent.KEYCODE_BUTTON_9 -> "BUTTON_9"
+            KeyEvent.KEYCODE_BUTTON_10 -> "BUTTON_10"
+            KeyEvent.KEYCODE_BUTTON_11 -> "BUTTON_11"
+            KeyEvent.KEYCODE_BUTTON_12 -> "BUTTON_12"
+            KeyEvent.KEYCODE_BUTTON_13 -> "BUTTON_13"
+            KeyEvent.KEYCODE_BUTTON_14 -> "BUTTON_14"
+            KeyEvent.KEYCODE_BUTTON_15 -> "BUTTON_15"
+            KeyEvent.KEYCODE_BUTTON_16 -> "BUTTON_16"
             else -> null
         }
     }

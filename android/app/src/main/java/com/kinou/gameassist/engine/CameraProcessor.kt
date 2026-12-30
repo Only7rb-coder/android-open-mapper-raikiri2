@@ -2,14 +2,14 @@ package com.kinou.gameassist.engine
 
 import com.kinou.gameassist.data.model.CameraConfig
 import com.kinou.gameassist.data.model.CameraMode
-import com.kinou.gameassist.injector.ShizukuTouchInjector
+import com.kinou.gameassist.injector.TouchInjector
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.pow
 import kotlin.math.sign
 
 class CameraProcessor(
-    private val injector: ShizukuTouchInjector,
+    private val injector: TouchInjector,
     config: CameraConfig = CameraConfig()
 ) {
     @Volatile var config: CameraConfig = config
