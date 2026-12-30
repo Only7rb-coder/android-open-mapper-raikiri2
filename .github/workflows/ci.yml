@@ -54,7 +54,7 @@ jobs:
         run: ./gradlew testDebugUnitTest
       - name: Upload Android unit-test reports
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: android-test-reports-${{ github.run_number }}
           path: android/app/build/reports/tests/testDebugUnitTest
@@ -82,14 +82,14 @@ jobs:
         run: ./gradlew lintDebug
       - name: Upload Android lint report
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: android-lint-report-${{ github.run_number }}
           path: android/app/build/reports/lint-results-debug.*
           if-no-files-found: warn
           retention-days: 7
       - name: Upload verified Black Label debug APK
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: OpenMapper-BlackLabel-debug
           path: dist/*
