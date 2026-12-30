@@ -35,10 +35,9 @@ jobs:
           java-version: '17'
       - uses: android-actions/setup-android@v3
         with:
-          packages: platform-tools
-      - name: Install Android compile platform (API 37)
-        run: |
-          sdkmanager "platforms;android-37" "build-tools;37.0.0"
+          packages: platform-tools, platforms;android-37, build-tools;37.0.0
+      - name: Accept SDK licenses
+        run: yes | sdkmanager --licenses
       - uses: gradle/actions/wrapper-validation@v5
       - uses: gradle/actions/setup-gradle@v5
         with:
