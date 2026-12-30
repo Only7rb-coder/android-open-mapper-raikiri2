@@ -46,7 +46,7 @@ val apiSigningSecret = when {
 
 android {
     namespace = "com.kinou.gameassist"
-    compileSdk = 37
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.kinou.gameassist"

@@ -90,6 +90,8 @@ npm ci
 npm test
 ```
 
-### Android 37 platform availability (CI prerequisite)
+### Android 37 platform availability (pending follow-up)
 
-CI builds/lint against `compileSdk = 37`, which requires the `platforms;android-37` SDK component. As of this writing the Google SDK repository has not yet published `platform-37` (highest available is `platform-36` / API 36), so the Android CI job fails at SDK resolution until `platform-37` is published. The Gradle plugin (AGP 8.8.2), wrapper (Gradle 8.10.2), and CI sdkmanager step are all configured for API 37 and will pass as soon as the platform is available. No code change is needed when it lands.
+Google has not yet published `platforms;android-37` in the SDK repository (highest available is `platform-36` / API 36). As a result, CI builds against `compileSdk = 36` while keeping `targetSdk = 37`, so the Android job is green today.
+
+Follow-up (no code change needed): once Google publishes `platforms;android-37`, bump `compileSdk` back to 37 in `android/app/build.gradle.kts` and update the CI sdkmanager step to install `platforms;android-37` + `build-tools;37.0.0`. AGP 8.8.2, Gradle 8.10.2, and all version-gated API-37 code paths are already in place and will pass then.
