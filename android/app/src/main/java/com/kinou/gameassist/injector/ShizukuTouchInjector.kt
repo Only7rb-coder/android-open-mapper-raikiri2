@@ -46,6 +46,43 @@ open class ShizukuTouchInjector {
         }
     }
 
+    /** Treat a rejected event as a broken gesture; ACTION_CANCEL always applies to all pointers. */
+    private fun inject(h: IInputManagerHelper, event: MotionEvent): Boolean {
+        val accepted = try {
+            h.injectInputEvent(event, 0)
+        } catch (e: Throwable) {
+            handleInjectionError(e)
+            false
+        }
+        if (accepted) return true
+
+        Log.w(TAG, "InputManager rejected a touch event; cancelling local gesture state")
+        val count = pointerPool.getActiveCount()
+        if (count > 0) {
+            pointerPool.populatePointerBuffers(-1)
+            val cancel = MotionEvent.obtain(
+                downTime, SystemClock.uptimeMillis(), MotionEvent.ACTION_CANCEL, count,
+                pointerPool.cachedProperties, pointerPool.cachedCoords, 0, 0,
+                1.0f, 1.0f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0
+            )
+            try {
+                h.injectInputEvent(cancel, 0)
+            } catch (e: Throwable) {
+                handleInjectionError(e)
+            } finally {
+                cancel.recycle()
+            }
+        }
+        pointerPool.clear()
+        return false
+    }
+
+    private fun injectAndRecycle(h: IInputManagerHelper, event: MotionEvent): Boolean = try {
+        inject(h, event)
+    } finally {
+        event.recycle()
+    }
+
     open fun setScreenResolution(w: Int, h: Int) {
         lock.withLock {
             screenWidth = maxOf(w, h)
@@ -94,13 +131,7 @@ open class ShizukuTouchInjector {
 
             // Injection sous le verrou pour sérialiser le flux DOWN/MOVE/UP entre
             // les producteurs concurrents (boucle engine, main thread, lecteur /dev/input).
-            try {
-                h.injectInputEvent(event, 0)
-            } catch (e: Throwable) {
-                handleInjectionError(e)
-            } finally {
-                event.recycle()
-            }
+            injectAndRecycle(h, event)
         }
     }
 
@@ -134,50 +165,35 @@ open class ShizukuTouchInjector {
                 0
             )
 
-            try {
-                h.injectInputEvent(event, 0)
-            } catch (e: Throwable) {
-                handleInjectionError(e)
-            } finally {
-                event.recycle()
-            }
+            injectAndRecycle(h, event)
         }
     }
 
-    /**
-     * Cancels a single active pointer with ACTION_CANCEL instead of ACTION_UP: the target receives
-     * a cancelled gesture rather than a completed one, so a held aim finger does not fire a shot
-     * when the engine forces a cleanup (reset, suspend, profile change, HUD editor).
-     */
+    /** Cancels the entire gesture; Android's ACTION_CANCEL is not scoped to one pointer. */
     open fun cancelTouch(pointerId: Int, x: Float? = null, y: Float? = null) {
         lock.withLock {
             val h = helper ?: return
             if (!pointerPool.contains(pointerId)) return
 
             val lastState = pointerPool.get(pointerId)
-            val finalX = (x ?: lastState?.x ?: 0f).coerceIn(0f, screenWidth.toFloat())
-            val finalY = (y ?: lastState?.y ?: 0f).coerceIn(0f, screenHeight.toFloat())
+            if (x != null || y != null) {
+                pointerPool.addOrUpdate(
+                    pointerId,
+                    (x ?: lastState?.x ?: 0f).coerceIn(0f, screenWidth.toFloat()),
+                    (y ?: lastState?.y ?: 0f).coerceIn(0f, screenHeight.toFloat())
+                )
+            }
             val eventTime = SystemClock.uptimeMillis()
-
-            val prop = MotionEvent.PointerProperties().apply {
-                id = pointerId
-                toolType = MotionEvent.TOOL_TYPE_FINGER
-            }
-            val coord = MotionEvent.PointerCoords().apply {
-                this.x = finalX
-                this.y = finalY
-                pressure = 0f
-            }
-
-            pointerPool.remove(pointerId)
+            pointerPool.populatePointerBuffers(-1)
+            val count = pointerPool.getActiveCount()
 
             val event = MotionEvent.obtain(
                 downTime,
                 eventTime,
                 MotionEvent.ACTION_CANCEL,
-                1,
-                arrayOf(prop),
-                arrayOf(coord),
+                count,
+                pointerPool.cachedProperties,
+                pointerPool.cachedCoords,
                 0,
                 0,
                 1.0f,
@@ -188,13 +204,8 @@ open class ShizukuTouchInjector {
                 0
             )
 
-            try {
-                h.injectInputEvent(event, 0)
-            } catch (e: Throwable) {
-                handleInjectionError(e)
-            } finally {
-                event.recycle()
-            }
+            injectAndRecycle(h, event)
+            pointerPool.clear()
         }
     }
 
@@ -237,15 +248,7 @@ open class ShizukuTouchInjector {
                 0
             )
 
-            pointerPool.remove(pointerId)
-
-            try {
-                h.injectInputEvent(event, 0)
-            } catch (e: Throwable) {
-                handleInjectionError(e)
-            } finally {
-                event.recycle()
-            }
+            if (injectAndRecycle(h, event)) pointerPool.remove(pointerId)
         }
     }
 
@@ -275,15 +278,8 @@ open class ShizukuTouchInjector {
                 0
             )
 
+            injectAndRecycle(h, event)
             pointerPool.clear()
-
-            try {
-                h.injectInputEvent(event, 0)
-            } catch (e: Throwable) {
-                handleInjectionError(e)
-            } finally {
-                event.recycle()
-            }
         }
     }
 
@@ -336,13 +332,7 @@ open class ShizukuTouchInjector {
                 0
             )
 
-            try {
-                h.injectInputEvent(downEvent, 0)
-            } catch (e: Throwable) {
-                handleInjectionError(e)
-            } finally {
-                downEvent.recycle()
-            }
+            if (!injectAndRecycle(h, downEvent)) return@withLock
 
             // 2. Touch UP old pointer at current edge
             if (pointerPool.contains(upPointerId)) {
@@ -378,15 +368,7 @@ open class ShizukuTouchInjector {
                     0
                 )
 
-                pointerPool.remove(upPointerId)
-
-                try {
-                    h.injectInputEvent(upEvent, 0)
-                } catch (e: Throwable) {
-                    handleInjectionError(e)
-                } finally {
-                    upEvent.recycle()
-                }
+                if (injectAndRecycle(h, upEvent)) pointerPool.remove(upPointerId)
             }
         }
     }
@@ -423,7 +405,7 @@ open class ShizukuTouchInjector {
                         InputDevice.SOURCE_TOUCHSCREEN,
                         0
                     )
-                    h.injectInputEvent(ev, 0)
+                    ev?.let { inject(h, it) }
                 } catch (_: Throwable) {
                     // Ignorer les erreurs sur les cancels préventifs pour ne pas tuer le helper au démarrage
                 } finally {

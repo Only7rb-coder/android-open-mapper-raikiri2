@@ -109,6 +109,11 @@ This document tracks planned features, technical enhancements, and upcoming mile
 
 ## 🏗️ Architecture & Code Health
 
+- [ ] **🔐 Root-aware injection with Shizuku fallback**
+  - **Status**: Root probing and root-backed injection are not implemented. The current app still requires Shizuku; a successful `su` check alone must not be shown as injection readiness.
+  - **Next steps**: Add a bounded/testable root probe, define an injector backend contract, preserve multi-pointer DOWN/MOVE/UP/CANCEL behavior, and add explicit mode/readiness UI only after the backend is validated. Keep Shizuku as the fallback and support neither-privilege limited mode.
+  - **Verification requirement**: Test on rooted devices across supported managers and compare touch-state behavior; do not claim latency improvement without measurement.
+
 - [ ] **🧩 Deconstruct Monolithic "God Components" & Massive Files**
   - **Description**: Break down oversized, monolithic UI screens, overlay views, and engine classes into smaller, decoupled single-responsibility modules, sub-composables, and dedicated state holders.
   - **Key Target Areas**:
@@ -117,4 +122,3 @@ This document tracks planned features, technical enhancements, and upcoming mile
     - `ui/screens/HomeScreen.kt` (~860 lines) & `engine/LinuxInputReader.kt` (~865 lines): isolate device discovery cards, update dialogs, and evdev byte packet parsers.
   - **Benefit**: Greatly improves code readability, maintainability, compilation speed, and testability while drastically reducing the risk of regressions during feature development.
   - **Target Components**: `ui/screens/GamepadTestScreen.kt`, `ui/overlay/HudEditorOverlayView.kt`, `ui/screens/ProfileEditScreen.kt`, `ui/screens/ProfileEditorScreen.kt`, `ui/screens/HomeScreen.kt`, `engine/LinuxInputReader.kt`.
-

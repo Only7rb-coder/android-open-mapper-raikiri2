@@ -537,7 +537,7 @@ async function checkRateLimit(
   maxRequests: number,
   windowMs: number,
   ctx?: { waitUntil: (promise: Promise<any>) => void } | any
-): Promise<{ allowed: boolean; remaining: number; retryAfterSec: number }> {
+): Promise<{ allowed: boolean; remaining: number; retryAfterSec: number; unavailable?: boolean }> {
   const now = Date.now();
   const windowStart = now - windowMs;
 
@@ -602,7 +602,7 @@ async function checkRateLimit(
   } catch (err) {
     console.error('[RateLimit Error]', err);
     // Fail closed: a D1 outage must not silently disable the configured quota.
-    return { allowed: false, remaining: 0, retryAfterSec: 60 };
+    return { allowed: false, remaining: 0, retryAfterSec: 60, unavailable: true };
   }
 }
 
@@ -616,7 +616,7 @@ async function checkMultiRateLimits(
   db: D1Database,
   items: { key: string; maxRequests: number; windowMs: number; errorMessage: string }[],
   ctx?: { waitUntil: (promise: Promise<any>) => void } | any
-): Promise<{ allowed: boolean; error?: string; retryAfterSec?: number }> {
+): Promise<{ allowed: boolean; error?: string; retryAfterSec?: number; unavailable?: boolean }> {
   const now = Date.now();
 
   // 1. Fast in-memory pre-check
@@ -675,7 +675,7 @@ async function checkMultiRateLimits(
   } catch (err) {
     console.error('[MultiRateLimit Error]', err);
     // Fail closed: callers reject the request instead of bypassing every limit in the batch.
-    return { allowed: false, error: 'Service de limitation temporairement indisponible', retryAfterSec: 60 };
+    return { allowed: false, error: 'Service de limitation temporairement indisponible', retryAfterSec: 60, unavailable: true };
   }
 }
 
@@ -703,7 +703,7 @@ app.get('/api/profiles', async (c) => {
   try {
     const ipLimit = await checkRateLimit(c.env.DB, `ip:list:${rateLimitIp}`, 60, 60_000, c.executionCtx);
     if (!ipLimit.allowed) {
-      return c.json({ success: false, error: 'Trop de requêtes sur la liste des profils. Veuillez patienter.' }, 429);
+      return c.json({ success: false, error: ipLimit.unavailable ? 'Service de limitation temporairement indisponible' : 'Trop de requêtes sur la liste des profils. Veuillez patienter.' }, ipLimit.unavailable ? 503 : 429);
     }
 
     c.header('Cache-Control', 'public, max-age=10, s-maxage=30, stale-while-revalidate=30');
@@ -873,7 +873,7 @@ app.post('/api/profiles', verifySignature, async (c) => {
 
     if (!multiLimits.allowed) {
       const retryMsg = multiLimits.retryAfterSec ? ` (Réessayez dans ${multiLimits.retryAfterSec}s)` : '';
-      return c.json({ success: false, error: `${multiLimits.error}${retryMsg}` }, 429);
+      return c.json({ success: false, error: `${multiLimits.error}${retryMsg}` }, multiLimits.unavailable ? 503 : 429);
     }
 
     // 4. Validate profile_json size before parsing (max 16 KB)
@@ -973,7 +973,7 @@ app.post('/api/profiles/:id/vote', verifySignature, async (c) => {
 
     if (!multiVoteLimits.allowed) {
       const retryMsg = multiVoteLimits.retryAfterSec ? ` (Réessayez dans ${multiVoteLimits.retryAfterSec}s)` : '';
-      return c.json({ success: false, error: `${multiVoteLimits.error}${retryMsg}` }, 429);
+      return c.json({ success: false, error: `${multiVoteLimits.error}${retryMsg}` }, multiVoteLimits.unavailable ? 503 : 429);
     }
 
     // 2. Check if target profile exists
@@ -1049,7 +1049,7 @@ app.post('/api/profiles/:id/download', verifySignature, async (c) => {
     // 1. Rate limit downloads per IP: max 60 per hour
     const ipDlLimit = await checkRateLimit(c.env.DB, `ip:dl:${rateLimitIp}`, 60, 3600_000, c.executionCtx);
     if (!ipDlLimit.allowed) {
-      return c.json({ success: false, error: 'Trop de téléchargements enregistrés.' }, 429);
+      return c.json({ success: false, error: ipDlLimit.unavailable ? 'Service de limitation temporairement indisponible' : 'Trop de téléchargements enregistrés.' }, ipDlLimit.unavailable ? 503 : 429);
     }
 
     // 2. Check if target profile exists before incrementing daily downloads
@@ -1108,7 +1108,7 @@ app.post('/api/device/register', verifySignature, async (c) => {
 
     if (!regLimits.allowed) {
       const retryMsg = regLimits.retryAfterSec ? ` (Réessayez dans ${regLimits.retryAfterSec}s)` : '';
-      return c.json({ success: false, error: `${regLimits.error}${retryMsg}` }, 429);
+      return c.json({ success: false, error: `${regLimits.error}${retryMsg}` }, regLimits.unavailable ? 503 : 429);
     }
 
     const rawToken = generateDeviceToken();
@@ -1153,6 +1153,7 @@ app.post('/api/telemetry/ping', verifySignature, async (c) => {
     ], c.executionCtx);
 
     if (!multiPing.allowed) {
+      if (multiPing.unavailable) return c.json({ success: false, error: multiPing.error }, 503);
       return c.json({ success: true, note: 'throttled' });
     }
 
@@ -1242,7 +1243,7 @@ app.get('/api/stats', verifySignature, async (c) => {
     // Rate limit stats queries per IP: max 15 per minute to protect D1 read quotas
     const ipLimit = await checkRateLimit(c.env.DB, `ip:stats:${rateLimitIp}`, 15, 60_000, c.executionCtx);
     if (!ipLimit.allowed) {
-      return c.json({ success: false, error: 'Trop de requêtes sur les statistiques. Veuillez patienter.' }, 429);
+      return c.json({ success: false, error: ipLimit.unavailable ? 'Service de limitation temporairement indisponible' : 'Trop de requêtes sur les statistiques. Veuillez patienter.' }, ipLimit.unavailable ? 503 : 429);
     }
 
     // Cloudflare Edge Cache headers. Le TTL du bord (s-maxage) conditionne le budget D1 : un
