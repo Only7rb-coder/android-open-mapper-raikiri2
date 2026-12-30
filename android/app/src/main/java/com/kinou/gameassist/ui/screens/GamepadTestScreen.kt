@@ -158,18 +158,35 @@ fun GamepadTestScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Default.SportsEsports, contentDescription = null, tint = NeonCyan)
-                        Text(stringResource(R.string.diagnostic_title), fontWeight = FontWeight.Bold)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(RoundedCornerShape(11.dp))
+                                .background(LabelAccent.copy(alpha = 0.12f))
+                                .border(1.dp, LabelAccent.copy(alpha = 0.35f), RoundedCornerShape(11.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(Icons.Default.SportsEsports, contentDescription = null, tint = LabelAccent, modifier = Modifier.size(20.dp))
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                            Text(stringResource(R.string.diagnostic_title), fontWeight = FontWeight.Bold, color = LabelText)
+                            Text("BLACK LABEL  /  INPUT LAB", fontSize = 9.sp, letterSpacing = 1.4.sp, color = LabelSecondaryText)
+                        }
+                    }
+                },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.btn_back), tint = LabelSecondaryText)
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = DarkBackground,
-                    titleContentColor = TextPrimary
+                    containerColor = LabelVoid,
+                    titleContentColor = LabelText
                 )
             )
         },
-        containerColor = DarkBackground
+        containerColor = LabelVoid
     ) { padding ->
         Column(
             modifier = Modifier
@@ -202,17 +219,22 @@ fun GamepadTestScreen(
                             Button(
                                 onClick = { selectedTab = tab },
                                 colors = ButtonDefaults.buttonColors(
-                                    containerColor = if (active) NeonCyan else DarkCardBorder
+                                    containerColor = if (active) LabelAccent else LabelGraphite,
+                                    contentColor = if (active) LabelVoid else LabelSecondaryText
+                                ),
+                                border = androidx.compose.foundation.BorderStroke(
+                                    1.dp,
+                                    if (active) LabelAccent else LabelBorder
                                 ),
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(42.dp),
+                                    .height(46.dp),
                                 contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp)
                             ) {
                                 Text(
                                     text = title,
-                                    color = if (active) DarkBackground else TextPrimary,
+                                    color = if (active) LabelVoid else LabelText,
                                     fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                                     fontSize = 11.5.sp,
                                     textAlign = TextAlign.Center,
@@ -237,14 +259,14 @@ fun GamepadTestScreen(
                             x = lx, y = ly,
                             deadzone = currentDeadzoneLS,
                             outerDeadzone = currentOuterDeadzoneLS,
-                            color = NeonCyan
+                            color = LabelAccent
                         )
                         StickVisualizer(
                             title = stringResource(R.string.stick_right),
                             x = rx, y = ry,
                             deadzone = currentDeadzoneRS,
                             outerDeadzone = currentOuterDeadzoneRS,
-                            color = NeonGreen
+                            color = LabelTechnical
                         )
                     }
 
@@ -266,46 +288,46 @@ fun GamepadTestScreen(
                 TestTab.DRIFT_CALIBRATION -> {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = DarkCard),
+                        colors = CardDefaults.cardColors(containerColor = LabelTitanium),
                         shape = RoundedCornerShape(16.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, DarkCardBorder)
+                        border = androidx.compose.foundation.BorderStroke(1.dp, LabelBorder)
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(14.dp)
                         ) {
-                            Text(stringResource(R.string.drift_test_title), fontWeight = FontWeight.Bold, color = NeonCyan, fontSize = 15.sp)
+                            Text(stringResource(R.string.drift_test_title), fontWeight = FontWeight.Bold, color = LabelAccent, fontSize = 15.sp)
                             Text(
                                 stringResource(R.string.drift_test_desc),
-                                color = TextSecondary,
+                                color = LabelSecondaryText,
                                 fontSize = 13.sp
                             )
 
                             if (isDriftTesting) {
                                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Text(stringResource(R.string.drift_analyzing, (driftTestProgress * 100).toInt()), color = NeonCyan, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.drift_analyzing, (driftTestProgress * 100).toInt()), color = LabelAccent, fontWeight = FontWeight.Bold)
                                     LinearProgressIndicator(
                                         progress = { driftTestProgress },
                                         modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)),
-                                        color = NeonCyan,
-                                        trackColor = DarkCardBorder
+                                        color = LabelAccent,
+                                        trackColor = LabelBorder
                                     )
                                 }
                             } else {
                                 Button(
                                     onClick = { isDriftTesting = true },
-                                    colors = ButtonDefaults.buttonColors(containerColor = NeonCyan),
+                                    colors = ButtonDefaults.buttonColors(containerColor = LabelAccent),
                                     shape = RoundedCornerShape(10.dp),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    Icon(Icons.Default.PlayArrow, contentDescription = null, tint = DarkBackground)
+                                    Icon(Icons.Default.PlayArrow, contentDescription = null, tint = LabelVoid)
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text(stringResource(R.string.drift_start_btn), color = DarkBackground, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.drift_start_btn), color = LabelVoid, fontWeight = FontWeight.Bold)
                                 }
                             }
 
                             if (driftTestFinished) {
-                                HorizontalDivider(color = DarkCardBorder, thickness = 1.dp)
+                                HorizontalDivider(color = LabelBorder, thickness = 1.dp)
 
                                 val recommendedLS = DeadzoneLimits.recommended(maxDriftLS)
                                 val recommendedRS = DeadzoneLimits.recommended(maxDriftRS)
@@ -334,13 +356,13 @@ fun GamepadTestScreen(
                                         onApplyDeadzones(recommendedLS, recommendedRS)
                                         Toast.makeText(context, context.getString(R.string.drift_applied_toast), Toast.LENGTH_SHORT).show()
                                     },
-                                    colors = ButtonDefaults.buttonColors(containerColor = NeonGreen),
+                                    colors = ButtonDefaults.buttonColors(containerColor = LabelTechnical),
                                     shape = RoundedCornerShape(10.dp),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    Icon(Icons.Default.Check, contentDescription = null, tint = DarkBackground)
+                                    Icon(Icons.Default.Check, contentDescription = null, tint = LabelVoid)
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text(stringResource(R.string.drift_apply_btn), color = DarkBackground, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.drift_apply_btn), color = LabelVoid, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -351,18 +373,18 @@ fun GamepadTestScreen(
                 TestTab.CIRCULARITY -> {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(containerColor = DarkCard),
+                        colors = CardDefaults.cardColors(containerColor = LabelTitanium),
                         shape = RoundedCornerShape(16.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.dp, DarkCardBorder)
+                        border = androidx.compose.foundation.BorderStroke(1.dp, LabelBorder)
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(14.dp)
                         ) {
-                            Text(stringResource(R.string.circ_test_title), fontWeight = FontWeight.Bold, color = NeonGreen, fontSize = 15.sp)
+                            Text(stringResource(R.string.circ_test_title), fontWeight = FontWeight.Bold, color = LabelTechnical, fontSize = 15.sp)
                             Text(
                                 stringResource(R.string.circ_test_desc),
-                                color = TextSecondary,
+                                color = LabelSecondaryText,
                                 fontSize = 13.sp
                             )
 
@@ -381,14 +403,14 @@ fun GamepadTestScreen(
                                         isCircularityTesting = !isCircularityTesting
                                     },
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = if (isCircularityTesting) NeonPink else NeonGreen
+                                        containerColor = if (isCircularityTesting) NeonPink else LabelTechnical
                                     ),
                                     shape = RoundedCornerShape(10.dp),
                                     modifier = Modifier.weight(1f)
                                 ) {
                                     Text(
                                         if (isCircularityTesting) stringResource(R.string.circ_stop_btn) else stringResource(R.string.circ_start_btn),
-                                        color = if (isCircularityTesting) Color.White else DarkBackground,
+                                        color = if (isCircularityTesting) Color.White else LabelVoid,
                                         fontWeight = FontWeight.Bold
                                     )
                                 }
@@ -404,7 +426,7 @@ fun GamepadTestScreen(
                                     currentPos = Offset(lx, ly),
                                     errorPct = circularityErrorLS,
                                     maxReachPct = maxReachLS * 100f,
-                                    color = NeonCyan
+                                    color = LabelAccent
                                 )
                                 CircularityRadar(
                                     title = stringResource(R.string.stick_right),
@@ -412,29 +434,29 @@ fun GamepadTestScreen(
                                     currentPos = Offset(rx, ry),
                                     errorPct = circularityErrorRS,
                                     maxReachPct = maxReachRS * 100f,
-                                    color = NeonGreen
+                                    color = LabelTechnical
                                 )
                             }
 
                             if (pointsLS.size > 25 || pointsRS.size > 25 || maxReachRS > 0.6f) {
-                                HorizontalDivider(color = DarkCardBorder, thickness = 1.dp)
+                                HorizontalDivider(color = LabelBorder, thickness = 1.dp)
 
                                 val recommendedOuterLS = (maxReachLS * 0.98f).coerceIn(0.70f, 0.98f)
                                 val recommendedOuterRS = (maxReachRS * 0.98f).coerceIn(0.70f, 0.98f)
 
                                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Text(stringResource(R.string.circ_outer_title), fontWeight = FontWeight.Bold, color = NeonCyan, fontSize = 13.sp)
+                                    Text(stringResource(R.string.circ_outer_title), fontWeight = FontWeight.Bold, color = LabelAccent, fontSize = 13.sp)
                                     Text(
                                         stringResource(R.string.circ_outer_desc),
-                                        color = TextSecondary,
+                                        color = LabelSecondaryText,
                                         fontSize = 12.sp
                                     )
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
                                         horizontalArrangement = Arrangement.SpaceBetween
                                     ) {
-                                        Text(stringResource(R.string.circ_outer_ls, recommendedOuterLS * 100f), color = NeonCyan, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                                        Text(stringResource(R.string.circ_outer_rs, recommendedOuterRS * 100f), color = NeonGreen, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                        Text(stringResource(R.string.circ_outer_ls, recommendedOuterLS * 100f), color = LabelAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                        Text(stringResource(R.string.circ_outer_rs, recommendedOuterRS * 100f), color = LabelTechnical, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                     }
                                 }
 
@@ -443,13 +465,13 @@ fun GamepadTestScreen(
                                         onApplyOuterDeadzones(recommendedOuterLS, recommendedOuterRS)
                                         Toast.makeText(context, context.getString(R.string.circ_saved_toast), Toast.LENGTH_SHORT).show()
                                     },
-                                    colors = ButtonDefaults.buttonColors(containerColor = NeonCyan),
+                                    colors = ButtonDefaults.buttonColors(containerColor = LabelAccent),
                                     shape = RoundedCornerShape(10.dp),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    Icon(Icons.Default.Save, contentDescription = null, tint = DarkBackground)
+                                    Icon(Icons.Default.Save, contentDescription = null, tint = LabelVoid)
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text(stringResource(R.string.circ_save_btn), color = DarkBackground, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.circ_save_btn), color = LabelVoid, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
@@ -483,9 +505,9 @@ fun RealisticGamepadVisualizer(
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = DarkCard),
+        colors = CardDefaults.cardColors(containerColor = LabelTitanium),
         shape = RoundedCornerShape(20.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, DarkCardBorder)
+        border = androidx.compose.foundation.BorderStroke(1.dp, LabelBorder)
     ) {
         Column(
             modifier = Modifier
@@ -502,17 +524,17 @@ fun RealisticGamepadVisualizer(
                 Text(
                     text = stringResource(R.string.buttons_and_triggers),
                     fontWeight = FontWeight.Bold,
-                    color = TextPrimary,
+                    color = LabelText,
                     fontSize = 15.sp
                 )
 
                 // Live Active Count or Last Input Pill
                 Surface(
-                    color = if (pressedButtons.isNotEmpty()) NeonCyan.copy(alpha = 0.15f) else DarkSurface,
+                    color = if (pressedButtons.isNotEmpty()) LabelAccent.copy(alpha = 0.15f) else LabelGraphite,
                     shape = RoundedCornerShape(8.dp),
                     border = androidx.compose.foundation.BorderStroke(
                         1.dp,
-                        if (pressedButtons.isNotEmpty()) NeonCyan else DarkCardBorder
+                        if (pressedButtons.isNotEmpty()) LabelAccent else LabelBorder
                     )
                 ) {
                     val statusText = if (pressedButtons.isNotEmpty()) {
@@ -526,7 +548,7 @@ fun RealisticGamepadVisualizer(
 
                     Text(
                         text = statusText,
-                        color = if (pressedButtons.isNotEmpty()) NeonCyan else TextSecondary,
+                        color = if (pressedButtons.isNotEmpty()) LabelAccent else LabelSecondaryText,
                         fontSize = 11.sp,
                         fontWeight = if (pressedButtons.isNotEmpty()) FontWeight.Bold else FontWeight.Normal,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -564,13 +586,13 @@ fun RealisticGamepadVisualizer(
                         .padding(horizontal = 12.dp)
                         .size(32.dp)
                         .clip(CircleShape)
-                        .background(DarkSurface),
+                        .background(LabelGraphite),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         Icons.Default.SportsEsports,
                         contentDescription = null,
-                        tint = if (pressedButtons.isNotEmpty()) NeonCyan else DarkCardBorder,
+                        tint = if (pressedButtons.isNotEmpty()) LabelAccent else LabelBorder,
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -593,7 +615,7 @@ fun RealisticGamepadVisualizer(
                 }
             }
 
-            HorizontalDivider(color = DarkCardBorder.copy(alpha = 0.5f), thickness = 1.dp)
+            HorizontalDivider(color = LabelBorder.copy(alpha = 0.5f), thickness = 1.dp)
 
             // 2. MAIN BODY SECTION: D-Pad (Left), Select/Start (Center), ABXY Cluster (Right)
             Row(
@@ -611,7 +633,7 @@ fun RealisticGamepadVisualizer(
                     StickClickBadge(
                         label = "L3 (LS)",
                         isPressed = pressedButtons.contains("BUTTON_THUMBL"),
-                        accentColor = NeonCyan
+                        accentColor = LabelAccent
                     )
                 }
 
@@ -640,15 +662,15 @@ fun RealisticGamepadVisualizer(
                     Surface(
                         modifier = Modifier.size(24.dp),
                         shape = CircleShape,
-                        color = if (pressedButtons.isNotEmpty()) NeonCyan.copy(alpha = 0.2f) else DarkSurface,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, if (pressedButtons.isNotEmpty()) NeonCyan else DarkCardBorder)
+                        color = if (pressedButtons.isNotEmpty()) LabelAccent.copy(alpha = 0.2f) else LabelGraphite,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, if (pressedButtons.isNotEmpty()) LabelAccent else LabelBorder)
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Box(
                                 modifier = Modifier
                                     .size(8.dp)
                                     .clip(CircleShape)
-                                    .background(if (pressedButtons.isNotEmpty()) NeonCyan else TextSecondary.copy(alpha = 0.5f))
+                                    .background(if (pressedButtons.isNotEmpty()) LabelAccent else LabelSecondaryText.copy(alpha = 0.5f))
                             )
                         }
                     }
@@ -664,13 +686,13 @@ fun RealisticGamepadVisualizer(
                     StickClickBadge(
                         label = "R3 (RS)",
                         isPressed = pressedButtons.contains("BUTTON_THUMBR"),
-                        accentColor = NeonGreen
+                        accentColor = LabelTechnical
                     )
                 }
             }
 
             // BACK PADDLES CLUSTER (P1, P2, P3, P4 / M1, M2)
-            HorizontalDivider(color = DarkCardBorder, thickness = 1.dp)
+            HorizontalDivider(color = LabelBorder, thickness = 1.dp)
 
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -681,7 +703,7 @@ fun RealisticGamepadVisualizer(
                     text = stringResource(R.string.paddles_rear_title),
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = TextSecondary
+                    color = LabelSecondaryText
                 )
 
                 Row(
@@ -723,12 +745,12 @@ fun RealisticGamepadVisualizer(
 @Composable
 fun PaddleBadge(label: String, isPressed: Boolean) {
     val bgColor by animateColorAsState(
-        targetValue = if (isPressed) NeonCyan else DarkSurface,
+        targetValue = if (isPressed) LabelAccent else LabelGraphite,
         animationSpec = tween(120),
         label = "paddleBg"
     )
     val textColor by animateColorAsState(
-        targetValue = if (isPressed) DarkBackground else TextSecondary,
+        targetValue = if (isPressed) LabelVoid else LabelSecondaryText,
         animationSpec = tween(120),
         label = "paddleText"
     )
@@ -738,7 +760,7 @@ fun PaddleBadge(label: String, isPressed: Boolean) {
         shape = RoundedCornerShape(8.dp),
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
-            if (isPressed) NeonCyan else DarkCardBorder
+            if (isPressed) LabelAccent else LabelBorder
         ),
         modifier = Modifier
             .width(68.dp)
@@ -761,12 +783,12 @@ fun PaddleBadge(label: String, isPressed: Boolean) {
 @Composable
 fun TriggerBar(label: String, isPressed: Boolean, isLeft: Boolean) {
     val bgColor by animateColorAsState(
-        targetValue = if (isPressed) NeonPink else DarkSurface,
+        targetValue = if (isPressed) NeonPink else LabelGraphite,
         animationSpec = tween(120),
         label = "triggerBg"
     )
     val textColor by animateColorAsState(
-        targetValue = if (isPressed) Color.White else TextSecondary,
+        targetValue = if (isPressed) Color.White else LabelSecondaryText,
         animationSpec = tween(120),
         label = "triggerText"
     )
@@ -781,7 +803,7 @@ fun TriggerBar(label: String, isPressed: Boolean, isLeft: Boolean) {
         ),
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
-            if (isPressed) NeonPink else DarkCardBorder
+            if (isPressed) NeonPink else LabelBorder
         ),
         modifier = Modifier
             .fillMaxWidth()
@@ -804,12 +826,12 @@ fun TriggerBar(label: String, isPressed: Boolean, isLeft: Boolean) {
 @Composable
 fun BumperBar(label: String, isPressed: Boolean, isLeft: Boolean) {
     val bgColor by animateColorAsState(
-        targetValue = if (isPressed) NeonCyan else DarkSurface,
+        targetValue = if (isPressed) LabelAccent else LabelGraphite,
         animationSpec = tween(120),
         label = "bumperBg"
     )
     val textColor by animateColorAsState(
-        targetValue = if (isPressed) DarkBackground else TextSecondary,
+        targetValue = if (isPressed) LabelVoid else LabelSecondaryText,
         animationSpec = tween(120),
         label = "bumperText"
     )
@@ -824,7 +846,7 @@ fun BumperBar(label: String, isPressed: Boolean, isLeft: Boolean) {
         ),
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
-            if (isPressed) NeonCyan else DarkCardBorder
+            if (isPressed) LabelAccent else LabelBorder
         ),
         modifier = Modifier
             .fillMaxWidth()
@@ -855,8 +877,8 @@ fun DpadCluster(pressedButtons: Set<String>) {
         modifier = Modifier
             .size(116.dp)
             .clip(CircleShape)
-            .background(DarkSurface.copy(alpha = 0.5f))
-            .border(1.dp, DarkCardBorder.copy(alpha = 0.5f), CircleShape),
+            .background(LabelGraphite.copy(alpha = 0.5f))
+            .border(1.dp, LabelBorder.copy(alpha = 0.5f), CircleShape),
         contentAlignment = Alignment.Center
     ) {
         // UP
@@ -897,8 +919,8 @@ fun DpadCluster(pressedButtons: Set<String>) {
             modifier = Modifier
                 .size(24.dp)
                 .clip(CircleShape)
-                .background(DarkBackground)
-                .border(1.dp, DarkCardBorder, CircleShape)
+                .background(LabelVoid)
+                .border(1.dp, LabelBorder, CircleShape)
         )
     }
 }
@@ -906,12 +928,12 @@ fun DpadCluster(pressedButtons: Set<String>) {
 @Composable
 fun DpadDirectionButton(arrow: String, isPressed: Boolean, modifier: Modifier = Modifier) {
     val bgColor by animateColorAsState(
-        targetValue = if (isPressed) NeonCyan else DarkSurface,
+        targetValue = if (isPressed) LabelAccent else LabelGraphite,
         animationSpec = tween(100),
         label = "dpadBg"
     )
     val textColor by animateColorAsState(
-        targetValue = if (isPressed) DarkBackground else TextSecondary,
+        targetValue = if (isPressed) LabelVoid else LabelSecondaryText,
         animationSpec = tween(100),
         label = "dpadText"
     )
@@ -921,7 +943,7 @@ fun DpadDirectionButton(arrow: String, isPressed: Boolean, modifier: Modifier = 
         shape = RoundedCornerShape(8.dp),
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
-            if (isPressed) NeonCyan else DarkCardBorder
+            if (isPressed) LabelAccent else LabelBorder
         ),
         modifier = modifier.size(36.dp)
     ) {
@@ -950,8 +972,8 @@ fun AbxyDiamondCluster(pressedButtons: Set<String>) {
         modifier = Modifier
             .size(116.dp)
             .clip(CircleShape)
-            .background(DarkSurface.copy(alpha = 0.5f))
-            .border(1.dp, DarkCardBorder.copy(alpha = 0.5f), CircleShape),
+            .background(LabelGraphite.copy(alpha = 0.5f))
+            .border(1.dp, LabelBorder.copy(alpha = 0.5f), CircleShape),
         contentAlignment = Alignment.Center
     ) {
         // Y (Top - Yellow/Amber)
@@ -1006,7 +1028,7 @@ fun AbxyButton(
     modifier: Modifier = Modifier
 ) {
     val bgColor by animateColorAsState(
-        targetValue = if (isPressed) activeColor else DarkSurface,
+        targetValue = if (isPressed) activeColor else LabelGraphite,
         animationSpec = tween(100),
         label = "abxyBg"
     )
@@ -1021,7 +1043,7 @@ fun AbxyButton(
         shape = CircleShape,
         border = androidx.compose.foundation.BorderStroke(
             1.5.dp,
-            if (isPressed) activeColor else DarkCardBorder
+            if (isPressed) activeColor else LabelBorder
         ),
         modifier = modifier.size(36.dp)
     ) {
@@ -1043,12 +1065,12 @@ fun AbxyButton(
 @Composable
 fun CenterPillButton(label: String, subLabel: String, isPressed: Boolean) {
     val bgColor by animateColorAsState(
-        targetValue = if (isPressed) NeonCyan else DarkSurface,
+        targetValue = if (isPressed) LabelAccent else LabelGraphite,
         animationSpec = tween(100),
         label = "centerPillBg"
     )
     val textColor by animateColorAsState(
-        targetValue = if (isPressed) DarkBackground else TextSecondary,
+        targetValue = if (isPressed) LabelVoid else LabelSecondaryText,
         animationSpec = tween(100),
         label = "centerPillText"
     )
@@ -1058,7 +1080,7 @@ fun CenterPillButton(label: String, subLabel: String, isPressed: Boolean) {
         shape = RoundedCornerShape(12.dp),
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
-            if (isPressed) NeonCyan else DarkCardBorder
+            if (isPressed) LabelAccent else LabelBorder
         ),
         modifier = Modifier
             .width(52.dp)
@@ -1092,12 +1114,12 @@ fun CenterPillButton(label: String, subLabel: String, isPressed: Boolean) {
 @Composable
 fun StickClickBadge(label: String, isPressed: Boolean, accentColor: Color) {
     val bgColor by animateColorAsState(
-        targetValue = if (isPressed) accentColor else DarkSurface,
+        targetValue = if (isPressed) accentColor else LabelGraphite,
         animationSpec = tween(100),
         label = "stickClickBg"
     )
     val textColor by animateColorAsState(
-        targetValue = if (isPressed) DarkBackground else TextSecondary,
+        targetValue = if (isPressed) LabelVoid else LabelSecondaryText,
         animationSpec = tween(100),
         label = "stickClickText"
     )
@@ -1107,7 +1129,7 @@ fun StickClickBadge(label: String, isPressed: Boolean, accentColor: Color) {
         shape = RoundedCornerShape(8.dp),
         border = androidx.compose.foundation.BorderStroke(
             1.dp,
-            if (isPressed) accentColor else DarkCardBorder
+            if (isPressed) accentColor else LabelBorder
         ),
         modifier = Modifier
             .width(88.dp)
@@ -1127,17 +1149,17 @@ fun StickClickBadge(label: String, isPressed: Boolean, accentColor: Color) {
 @Composable
 fun DriftResultCard(title: String, driftPct: Float, recommendedDeadzone: Float, modifier: Modifier = Modifier) {
     Surface(
-        color = DarkSurface,
+        color = LabelGraphite,
         shape = RoundedCornerShape(12.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, DarkCardBorder),
+        border = androidx.compose.foundation.BorderStroke(1.dp, LabelBorder),
         modifier = modifier
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(title, fontWeight = FontWeight.Bold, color = TextPrimary, fontSize = 13.sp)
+            Text(title, fontWeight = FontWeight.Bold, color = LabelText, fontSize = 13.sp)
 
             val statusColor = when {
-                driftPct < 4f -> NeonGreen
-                driftPct < 9f -> NeonCyan
+                driftPct < 4f -> LabelTechnical
+                driftPct < 9f -> LabelAccent
                 driftPct < 15f -> Color(0xFFFFAA00)
                 else -> NeonPink
             }
@@ -1149,9 +1171,9 @@ fun DriftResultCard(title: String, driftPct: Float, recommendedDeadzone: Float, 
             }
 
             Text(stringResource(R.string.drift_measured, driftPct), color = statusColor, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-            Text(statusLabel, color = TextSecondary, fontSize = 11.sp)
-            HorizontalDivider(color = DarkCardBorder, thickness = 0.5.dp, modifier = Modifier.padding(vertical = 2.dp))
-            Text(stringResource(R.string.deadzone_ideal, recommendedDeadzone), color = NeonCyan, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            Text(statusLabel, color = LabelSecondaryText, fontSize = 11.sp)
+            HorizontalDivider(color = LabelBorder, thickness = 0.5.dp, modifier = Modifier.padding(vertical = 2.dp))
+            Text(stringResource(R.string.deadzone_ideal, recommendedDeadzone), color = LabelAccent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
         }
     }
 }
@@ -1159,13 +1181,13 @@ fun DriftResultCard(title: String, driftPct: Float, recommendedDeadzone: Float, 
 @Composable
 fun CircularityRadar(title: String, points: List<Offset>, currentPos: Offset, errorPct: Float, maxReachPct: Float, color: Color) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(title, color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+        Text(title, color = LabelText, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
         Box(
             modifier = Modifier
                 .size(130.dp)
                 .clip(CircleShape)
-                .background(DarkSurface)
-                .border(2.dp, DarkCardBorder, CircleShape),
+                .background(LabelGraphite)
+                .border(2.dp, LabelBorder, CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Canvas(modifier = Modifier.fillMaxSize()) {
@@ -1191,7 +1213,7 @@ fun CircularityRadar(title: String, points: List<Offset>, currentPos: Offset, er
                 drawCircle(Color.White, radius = 8f, center = Offset(liveX, liveY))
             }
         }
-        val errColor = if (errorPct < 8f) NeonGreen else if (errorPct < 14f) Color(0xFFFFAA00) else NeonPink
+        val errColor = if (errorPct < 8f) LabelTechnical else if (errorPct < 14f) Color(0xFFFFAA00) else NeonPink
         Text(
             text = if (points.isEmpty()) stringResource(R.string.waiting_status) else stringResource(R.string.error_and_reach, errorPct, maxReachPct),
             color = errColor,
@@ -1204,13 +1226,13 @@ fun CircularityRadar(title: String, points: List<Offset>, currentPos: Offset, er
 @Composable
 fun StickVisualizer(title: String, x: Float, y: Float, deadzone: Float = 0.08f, outerDeadzone: Float = 0.95f, color: Color) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(title, color = TextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+        Text(title, color = LabelText, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
         Box(
             modifier = Modifier
                 .size(130.dp)
                 .clip(CircleShape)
-                .background(DarkSurface)
-                .border(2.dp, DarkCardBorder, CircleShape),
+                .background(LabelGraphite)
+                .border(2.dp, LabelBorder, CircleShape),
             contentAlignment = Alignment.Center
         ) {
             Canvas(modifier = Modifier.fillMaxSize()) {
@@ -1218,8 +1240,8 @@ fun StickVisualizer(title: String, x: Float, y: Float, deadzone: Float = 0.08f, 
                 val maxRadius = size.width / 2 - 16.dp.toPx()
 
                 // Center cross
-                drawLine(DarkCardBorder, Offset(center.x, 0f), Offset(center.x, size.height), 2f)
-                drawLine(DarkCardBorder, Offset(0f, center.y), Offset(size.width, center.y), 2f)
+                drawLine(LabelBorder, Offset(center.x, 0f), Offset(center.x, size.height), 2f)
+                drawLine(LabelBorder, Offset(0f, center.y), Offset(size.width, center.y), 2f)
 
                 // Outer reach ring (Cyan)
                 drawCircle(Color(0x3300F0FF), radius = maxRadius * outerDeadzone, center = center, style = Stroke(2f))
@@ -1240,7 +1262,7 @@ fun StickVisualizer(title: String, x: Float, y: Float, deadzone: Float = 0.08f, 
             }
         }
         val mag = hypot(x.toDouble(), y.toDouble()).toFloat()
-        Text(stringResource(R.string.stick_magnitude_label, (mag * 100).toInt(), "%.2f".format(x), "%.2f".format(y)), color = TextSecondary, fontSize = 11.sp)
+        Text(stringResource(R.string.stick_magnitude_label, (mag * 100).toInt(), "%.2f".format(x), "%.2f".format(y)), color = LabelSecondaryText, fontSize = 11.sp)
     }
 }
 
@@ -1272,20 +1294,20 @@ fun PollingRateDiagnosticView(
     }
 
     val connQualityColor = when {
-        pollingHz >= 400f || peakHz >= 450f -> NeonCyan
-        pollingHz >= 200f || peakHz >= 220f -> NeonGreen
+        pollingHz >= 400f || peakHz >= 450f -> LabelAccent
+        pollingHz >= 200f || peakHz >= 220f -> LabelTechnical
         pollingHz >= 90f || peakHz >= 100f -> Color(0xFFFFAA00)
         pollingHz > 0f -> NeonPink
-        else -> TextSecondary
+        else -> LabelSecondaryText
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
         // 1. Header Card
         Card(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = DarkCard),
+            colors = CardDefaults.cardColors(containerColor = LabelTitanium),
             shape = RoundedCornerShape(16.dp),
-            border = androidx.compose.foundation.BorderStroke(1.dp, DarkCardBorder)
+            border = androidx.compose.foundation.BorderStroke(1.dp, LabelBorder)
         ) {
             Column(
                 modifier = Modifier.padding(16.dp),
@@ -1295,17 +1317,17 @@ fun PollingRateDiagnosticView(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(Icons.Default.Bolt, contentDescription = null, tint = NeonCyan)
+                    Icon(Icons.Default.Bolt, contentDescription = null, tint = LabelAccent)
                     Text(
                         stringResource(R.string.polling_test_title),
                         fontWeight = FontWeight.Bold,
-                        color = TextPrimary,
+                        color = LabelText,
                         fontSize = 16.sp
                     )
                 }
                 Text(
                     stringResource(R.string.polling_test_desc),
-                    color = TextSecondary,
+                    color = LabelSecondaryText,
                     fontSize = 12.sp
                 )
 
@@ -1346,24 +1368,24 @@ fun PollingRateDiagnosticView(
             // Polling Rate Card
             Card(
                 modifier = Modifier.weight(1f),
-                colors = CardDefaults.cardColors(containerColor = DarkCard),
+                colors = CardDefaults.cardColors(containerColor = LabelTitanium),
                 shape = RoundedCornerShape(14.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, NeonCyan.copy(alpha = 0.4f))
+                border = androidx.compose.foundation.BorderStroke(1.dp, LabelAccent.copy(alpha = 0.4f))
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Text(stringResource(R.string.polling_live_rate), color = TextSecondary, fontSize = 11.sp)
+                    Text(stringResource(R.string.polling_live_rate), color = LabelSecondaryText, fontSize = 11.sp)
                     Text(
                         "${pollingHz.toInt()} Hz",
-                        color = NeonCyan,
+                        color = LabelAccent,
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Black
                     )
                     Text(
                         stringResource(R.string.polling_of_1000hz, (pollingHz / 1000f * 100f).coerceIn(0f, 100f).toInt()),
-                        color = TextSecondary.copy(alpha = 0.7f),
+                        color = LabelSecondaryText.copy(alpha = 0.7f),
                         fontSize = 10.sp
                     )
                 }
@@ -1372,7 +1394,7 @@ fun PollingRateDiagnosticView(
             // Peak Frequency Card
             Card(
                 modifier = Modifier.weight(1f),
-                colors = CardDefaults.cardColors(containerColor = DarkCard),
+                colors = CardDefaults.cardColors(containerColor = LabelTitanium),
                 shape = RoundedCornerShape(14.dp),
                 border = androidx.compose.foundation.BorderStroke(1.dp, NeonPink.copy(alpha = 0.4f))
             ) {
@@ -1380,7 +1402,7 @@ fun PollingRateDiagnosticView(
                     modifier = Modifier.padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Text(stringResource(R.string.polling_peak_rate), color = TextSecondary, fontSize = 11.sp)
+                    Text(stringResource(R.string.polling_peak_rate), color = LabelSecondaryText, fontSize = 11.sp)
                     Text(
                         "${peakHz.toInt()} Hz",
                         color = NeonPink,
@@ -1389,7 +1411,7 @@ fun PollingRateDiagnosticView(
                     )
                     Text(
                         stringResource(R.string.polling_max_recorded),
-                        color = TextSecondary.copy(alpha = 0.7f),
+                        color = LabelSecondaryText.copy(alpha = 0.7f),
                         fontSize = 10.sp
                     )
                 }
@@ -1403,25 +1425,25 @@ fun PollingRateDiagnosticView(
             // Latency Card
             Card(
                 modifier = Modifier.weight(1f),
-                colors = CardDefaults.cardColors(containerColor = DarkCard),
+                colors = CardDefaults.cardColors(containerColor = LabelTitanium),
                 shape = RoundedCornerShape(14.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, DarkCardBorder)
+                border = androidx.compose.foundation.BorderStroke(1.dp, LabelBorder)
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Text(stringResource(R.string.polling_latency), color = TextSecondary, fontSize = 11.sp)
+                    Text("${stringResource(R.string.polling_latency)}", color = LabelSecondaryText, fontSize = 11.sp)
                     val latText = if (latencyMs > 0f) "%.1f ms".format(latencyMs) else "-- ms"
                     Text(
                         latText,
-                        color = TextPrimary,
+                        color = LabelText,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         stringResource(R.string.polling_avg_interval),
-                        color = TextSecondary.copy(alpha = 0.7f),
+                        color = LabelSecondaryText.copy(alpha = 0.7f),
                         fontSize = 10.sp
                     )
                 }
@@ -1430,25 +1452,25 @@ fun PollingRateDiagnosticView(
             // Jitter / Stability Card
             Card(
                 modifier = Modifier.weight(1f),
-                colors = CardDefaults.cardColors(containerColor = DarkCard),
+                colors = CardDefaults.cardColors(containerColor = LabelTitanium),
                 shape = RoundedCornerShape(14.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, DarkCardBorder)
+                border = androidx.compose.foundation.BorderStroke(1.dp, LabelBorder)
             ) {
                 Column(
                     modifier = Modifier.padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Text(stringResource(R.string.polling_jitter), color = TextSecondary, fontSize = 11.sp)
+                    Text(stringResource(R.string.polling_jitter), color = LabelSecondaryText, fontSize = 11.sp)
                     val jitText = if (jitterMs > 0f) "±%.2f ms".format(jitterMs) else "±0.00 ms"
                     Text(
                         jitText,
-                        color = TextPrimary,
+                        color = LabelText,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         stringResource(R.string.polling_std_dev),
-                        color = TextSecondary.copy(alpha = 0.7f),
+                        color = LabelSecondaryText.copy(alpha = 0.7f),
                         fontSize = 10.sp
                     )
                 }
@@ -1458,9 +1480,9 @@ fun PollingRateDiagnosticView(
         // 3. Real-Time Oscilloscope Waveform Card
         Card(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = DarkCard),
+            colors = CardDefaults.cardColors(containerColor = LabelTitanium),
             shape = RoundedCornerShape(16.dp),
-            border = androidx.compose.foundation.BorderStroke(1.dp, DarkCardBorder)
+            border = androidx.compose.foundation.BorderStroke(1.dp, LabelBorder)
         ) {
             Column(
                 modifier = Modifier.padding(16.dp),
@@ -1471,14 +1493,14 @@ fun PollingRateDiagnosticView(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(stringResource(R.string.polling_live_flow_title), color = TextPrimary, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                    Text(stringResource(R.string.polling_packets_label, sampleCount), color = TextSecondary, fontSize = 11.sp)
+                    Text(stringResource(R.string.polling_live_flow_title), color = LabelText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text(stringResource(R.string.polling_packets_label, sampleCount), color = LabelSecondaryText, fontSize = 11.sp)
                 }
 
                 Surface(
-                    color = DarkBackground,
+                    color = LabelVoid,
                     shape = RoundedCornerShape(10.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, DarkCardBorder),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, LabelBorder),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(140.dp)
@@ -1532,14 +1554,14 @@ fun PollingRateDiagnosticView(
                             drawPath(
                                 path = fillPath,
                                 brush = androidx.compose.ui.graphics.Brush.verticalGradient(
-                                    colors = listOf(NeonCyan.copy(alpha = 0.35f), NeonCyan.copy(alpha = 0.02f))
+                                    colors = listOf(LabelAccent.copy(alpha = 0.35f), LabelAccent.copy(alpha = 0.02f))
                                 )
                             )
 
                             // Waveform Stroke Line
                             drawPath(
                                 path = path,
-                                color = NeonCyan,
+                                color = LabelAccent,
                                 style = Stroke(width = 2.5f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
                             )
                         }
@@ -1550,10 +1572,10 @@ fun PollingRateDiagnosticView(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("0 Hz", fontSize = 10.sp, color = TextSecondary)
-                    Text(stringResource(R.string.polling_axis_bt_std), fontSize = 10.sp, color = TextSecondary)
-                    Text(stringResource(R.string.polling_axis_bt_pro), fontSize = 10.sp, color = TextSecondary)
-                    Text(stringResource(R.string.polling_axis_usb), fontSize = 10.sp, color = TextSecondary)
+                    Text("0 Hz", fontSize = 10.sp, color = LabelSecondaryText)
+                    Text(stringResource(R.string.polling_axis_bt_std), fontSize = 10.sp, color = LabelSecondaryText)
+                    Text(stringResource(R.string.polling_axis_bt_pro), fontSize = 10.sp, color = LabelSecondaryText)
+                    Text(stringResource(R.string.polling_axis_usb), fontSize = 10.sp, color = LabelSecondaryText)
                 }
             }
         }
@@ -1590,9 +1612,9 @@ fun GamepadRumbleDiagnosticView(
 
     Card(
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = DarkCard),
+        colors = CardDefaults.cardColors(containerColor = LabelTitanium),
         shape = RoundedCornerShape(16.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, DarkCardBorder)
+        border = androidx.compose.foundation.BorderStroke(1.dp, LabelBorder)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -1608,12 +1630,12 @@ fun GamepadRumbleDiagnosticView(
                     Text(
                         stringResource(R.string.rumble_test_title),
                         fontWeight = FontWeight.Bold,
-                        color = NeonCyan,
+                        color = LabelAccent,
                         fontSize = 15.sp
                     )
                     Text(
                         stringResource(R.string.rumble_test_desc),
-                        color = TextSecondary,
+                        color = LabelSecondaryText,
                         fontSize = 12.sp
                     )
                 }
@@ -1626,7 +1648,7 @@ fun GamepadRumbleDiagnosticView(
                     Icon(
                         Icons.Default.Refresh,
                         contentDescription = stringResource(R.string.rumble_rescan_btn),
-                        tint = NeonCyan
+                        tint = LabelAccent
                     )
                 }
             }
@@ -1635,11 +1657,11 @@ fun GamepadRumbleDiagnosticView(
             if (connectedGamepads.isNotEmpty()) {
                 connectedGamepads.forEach { info ->
                     Surface(
-                        color = if (info.hasRumble) NeonGreen.copy(alpha = 0.12f) else NeonOrange.copy(alpha = 0.12f),
+                        color = if (info.hasRumble) LabelTechnical.copy(alpha = 0.12f) else NeonOrange.copy(alpha = 0.12f),
                         shape = RoundedCornerShape(12.dp),
                         border = androidx.compose.foundation.BorderStroke(
                             1.dp,
-                            if (info.hasRumble) NeonGreen.copy(alpha = 0.6f) else NeonOrange.copy(alpha = 0.6f)
+                            if (info.hasRumble) LabelTechnical.copy(alpha = 0.6f) else NeonOrange.copy(alpha = 0.6f)
                         ),
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -1651,14 +1673,14 @@ fun GamepadRumbleDiagnosticView(
                             Icon(
                                 Icons.Default.SportsEsports,
                                 contentDescription = null,
-                                tint = if (info.hasRumble) NeonGreen else NeonOrange,
+                                tint = if (info.hasRumble) LabelTechnical else NeonOrange,
                                 modifier = Modifier.size(24.dp)
                             )
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = info.name,
                                     fontWeight = FontWeight.Bold,
-                                    color = TextPrimary,
+                                    color = LabelText,
                                     fontSize = 13.sp
                                 )
                                 Text(
@@ -1667,7 +1689,7 @@ fun GamepadRumbleDiagnosticView(
                                     } else {
                                         stringResource(R.string.gamepad_rumble_not_supported)
                                     },
-                                    color = if (info.hasRumble) NeonGreen else NeonOrange,
+                                    color = if (info.hasRumble) LabelTechnical else NeonOrange,
                                     fontSize = 11.5.sp
                                 )
                             }
@@ -1676,9 +1698,9 @@ fun GamepadRumbleDiagnosticView(
                 }
             } else {
                 Surface(
-                    color = DarkSurface,
+                    color = LabelGraphite,
                     shape = RoundedCornerShape(12.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, DarkCardBorder),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, LabelBorder),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -1689,25 +1711,25 @@ fun GamepadRumbleDiagnosticView(
                         Icon(
                             Icons.Default.SportsEsports,
                             contentDescription = null,
-                            tint = TextSecondary,
+                            tint = LabelSecondaryText,
                             modifier = Modifier.size(24.dp)
                         )
                         Text(
                             text = stringResource(R.string.gamepad_none_connected),
-                            color = TextSecondary,
+                            color = LabelSecondaryText,
                             fontSize = 12.sp
                         )
                     }
                 }
             }
 
-            HorizontalDivider(color = DarkCardBorder, thickness = 1.dp)
+            HorizontalDivider(color = LabelBorder, thickness = 1.dp)
 
             // Test Controls
             Text(
                 text = stringResource(R.string.rumble_patterns_title),
                 fontWeight = FontWeight.Bold,
-                color = TextPrimary,
+                color = LabelText,
                 fontSize = 13.sp
             )
 
@@ -1722,13 +1744,13 @@ fun GamepadRumbleDiagnosticView(
                             lastTriggeredEffect = effectSingle
                             hapticManager.playFireHaptic(intensity)
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = NeonCyan),
+                        colors = ButtonDefaults.buttonColors(containerColor = LabelAccent),
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.weight(1f).height(44.dp)
                     ) {
                         Text(
                             stringResource(R.string.rumble_test_fire_btn),
-                            color = DarkBackground,
+                            color = LabelVoid,
                             fontWeight = FontWeight.Bold,
                             fontSize = 11.5.sp,
                             maxLines = 1
@@ -1765,18 +1787,18 @@ fun GamepadRumbleDiagnosticView(
                             lastTriggeredEffect = if (isContinuousRumbling) effectBurst else null
                         },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (isContinuousRumbling) NeonGreen else DarkSurface
+                            containerColor = if (isContinuousRumbling) LabelTechnical else LabelGraphite
                         ),
                         border = androidx.compose.foundation.BorderStroke(
                             1.dp,
-                            if (isContinuousRumbling) NeonGreen else NeonGreen.copy(alpha = 0.6f)
+                            if (isContinuousRumbling) LabelTechnical else LabelTechnical.copy(alpha = 0.6f)
                         ),
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.weight(1f).height(44.dp)
                     ) {
                         Text(
                             if (isContinuousRumbling) stringResource(R.string.rumble_stop_burst) else stringResource(R.string.rumble_test_burst_btn),
-                            color = if (isContinuousRumbling) DarkBackground else NeonGreen,
+                            color = if (isContinuousRumbling) LabelVoid else LabelTechnical,
                             fontWeight = FontWeight.Bold,
                             fontSize = 11.5.sp,
                             maxLines = 1
@@ -1788,7 +1810,7 @@ fun GamepadRumbleDiagnosticView(
                             lastTriggeredEffect = effectLong
                             hapticManager.playTestHaptic(500L, intensity)
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = DarkSurface),
+                        colors = ButtonDefaults.buttonColors(containerColor = LabelGraphite),
                         border = androidx.compose.foundation.BorderStroke(1.dp, NeonOrange.copy(alpha = 0.6f)),
                         shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.weight(1f).height(44.dp)
@@ -1812,12 +1834,12 @@ fun GamepadRumbleDiagnosticView(
                 ) {
                     Text(
                         stringResource(R.string.haptic_intensity_label),
-                        color = TextSecondary,
+                        color = LabelSecondaryText,
                         fontSize = 12.sp
                     )
                     Text(
                         "${(intensity * 100).toInt()}%",
-                        color = NeonCyan,
+                        color = LabelAccent,
                         fontWeight = FontWeight.Bold,
                         fontSize = 12.sp
                     )
@@ -1827,9 +1849,9 @@ fun GamepadRumbleDiagnosticView(
                     onValueChange = { intensity = it },
                     valueRange = 0.1f..1.0f,
                     colors = SliderDefaults.colors(
-                        thumbColor = NeonCyan,
-                        activeTrackColor = NeonCyan,
-                        inactiveTrackColor = DarkCardBorder
+                        thumbColor = LabelAccent,
+                        activeTrackColor = LabelAccent,
+                        inactiveTrackColor = LabelBorder
                     )
                 )
             }

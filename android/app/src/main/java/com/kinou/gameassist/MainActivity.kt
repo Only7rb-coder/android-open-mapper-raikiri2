@@ -16,6 +16,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -217,22 +220,30 @@ class MainActivity : AppCompatActivity() {
                 Scaffold(
                     bottomBar = {
                         if (currentScreen != Screen.VISUAL_HUD_EDITOR && currentScreen != Screen.PROFILE_EDIT) {
-                            NavigationBar(
-                                containerColor = DarkSurface,
-                                contentColor = TextPrimary,
-                                tonalElevation = 8.dp
+                            Surface(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                                shape = RoundedCornerShape(20.dp),
+                                color = LabelGraphite,
+                                contentColor = LabelTechnical,
+                                border = BorderStroke(1.dp, LabelBorder),
+                                shadowElevation = 8.dp
                             ) {
+                                NavigationBar(
+                                    containerColor = Color.Transparent,
+                                    contentColor = LabelTechnical,
+                                    tonalElevation = 0.dp
+                                ) {
                                 NavigationBarItem(
                                     selected = currentScreen == Screen.HOME,
                                     onClick = { currentScreen = Screen.HOME },
                                     icon = { Icon(Icons.Default.Home, contentDescription = stringResource(R.string.nav_home)) },
                                     label = { Text(stringResource(R.string.nav_home), fontSize = 10.sp, fontWeight = if (currentScreen == Screen.HOME) FontWeight.Bold else FontWeight.Normal) },
                                     colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = DarkBackground,
-                                        selectedTextColor = NeonCyan,
-                                        indicatorColor = NeonCyan,
-                                        unselectedIconColor = TextSecondary,
-                                        unselectedTextColor = TextSecondary
+                                        selectedIconColor = LabelVoid,
+                                        selectedTextColor = LabelAccent,
+                                        indicatorColor = LabelAccent,
+                                        unselectedIconColor = LabelSecondaryText,
+                                        unselectedTextColor = LabelSecondaryText
                                     )
                                 )
 
@@ -242,11 +253,11 @@ class MainActivity : AppCompatActivity() {
                                     icon = { Icon(Icons.Default.Tune, contentDescription = stringResource(R.string.nav_profiles)) },
                                     label = { Text(stringResource(R.string.nav_profiles), fontSize = 10.sp, fontWeight = if (currentScreen == Screen.PROFILES) FontWeight.Bold else FontWeight.Normal) },
                                     colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = DarkBackground,
-                                        selectedTextColor = NeonCyan,
-                                        indicatorColor = NeonCyan,
-                                        unselectedIconColor = TextSecondary,
-                                        unselectedTextColor = TextSecondary
+                                        selectedIconColor = LabelVoid,
+                                        selectedTextColor = LabelAccent,
+                                        indicatorColor = LabelAccent,
+                                        unselectedIconColor = LabelSecondaryText,
+                                        unselectedTextColor = LabelSecondaryText
                                     )
                                 )
 
@@ -256,11 +267,11 @@ class MainActivity : AppCompatActivity() {
                                     icon = { Icon(Icons.Default.Public, contentDescription = stringResource(R.string.nav_community)) },
                                     label = { Text(stringResource(R.string.nav_community), fontSize = 10.sp, fontWeight = if (currentScreen == Screen.COMMUNITY) FontWeight.Bold else FontWeight.Normal) },
                                     colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = DarkBackground,
-                                        selectedTextColor = NeonCyan,
-                                        indicatorColor = NeonCyan,
-                                        unselectedIconColor = TextSecondary,
-                                        unselectedTextColor = TextSecondary
+                                        selectedIconColor = LabelVoid,
+                                        selectedTextColor = LabelAccent,
+                                        indicatorColor = LabelAccent,
+                                        unselectedIconColor = LabelSecondaryText,
+                                        unselectedTextColor = LabelSecondaryText
                                     )
                                 )
 
@@ -270,13 +281,14 @@ class MainActivity : AppCompatActivity() {
                                     icon = { Icon(Icons.Default.SportsEsports, contentDescription = stringResource(R.string.nav_diagnostic)) },
                                     label = { Text(stringResource(R.string.nav_diagnostic), fontSize = 10.sp, fontWeight = if (currentScreen == Screen.GAMEPAD_TEST) FontWeight.Bold else FontWeight.Normal) },
                                     colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = DarkBackground,
-                                        selectedTextColor = NeonCyan,
-                                        indicatorColor = NeonCyan,
-                                        unselectedIconColor = TextSecondary,
-                                        unselectedTextColor = TextSecondary
+                                        selectedIconColor = LabelVoid,
+                                        selectedTextColor = LabelAccent,
+                                        indicatorColor = LabelAccent,
+                                        unselectedIconColor = LabelSecondaryText,
+                                        unselectedTextColor = LabelSecondaryText
                                     )
                                 )
+                                }
                             }
                         }
                     },

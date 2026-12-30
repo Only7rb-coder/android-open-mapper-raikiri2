@@ -8,17 +8,35 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.kinou.gameassist.R
 import com.kinou.gameassist.data.model.GameProfile
 import com.kinou.gameassist.data.repository.ScreenshotManager
+import com.kinou.gameassist.engine.hud.HudLayoutEngine
 import com.kinou.gameassist.ui.overlay.HudEditorOverlayView
-import com.kinou.gameassist.ui.theme.DarkBackground
+import com.kinou.gameassist.ui.theme.*
 import kotlinx.coroutines.launch
 
 @Composable
@@ -48,6 +66,11 @@ fun VisualHudEditorScreen(
     }
 
     var editorViewRef by remember { mutableStateOf<HudEditorOverlayView?>(null) }
+    var showAutoStudio by remember { mutableStateOf(false) }
+    var selectedStyle by remember { mutableStateOf(HudLayoutEngine.Style.BLACK_LABEL) }
+    val optimization = remember(showAutoStudio, selectedStyle, profile.id) {
+        if (showAutoStudio) HudLayoutEngine.optimize(HudLayoutEngine.generate(profile, selectedStyle)) else null
+    }
 
     // Force landscape orientation to match the exact game screen aspect ratio
     DisposableEffect(Unit) {
@@ -127,5 +150,60 @@ fun VisualHudEditorScreen(
                 view.setScreenshot(screenshotBitmap)
             }
         )
+
+        FloatingActionButton(
+            onClick = { showAutoStudio = true },
+            modifier = Modifier.align(androidx.compose.ui.Alignment.TopEnd).padding(16.dp),
+            containerColor = LabelAccent,
+            contentColor = LabelVoid,
+            shape = RoundedCornerShape(14.dp)
+        ) {
+            Text(stringResource(R.string.hud_auto_studio), style = MaterialTheme.typography.labelLarge)
+        }
+
+        if (showAutoStudio) {
+            val proposal = optimization
+            AlertDialog(
+                onDismissRequest = { showAutoStudio = false },
+                title = { Text(stringResource(R.string.hud_auto_studio_title)) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.hud_auto_studio_description), color = TextSecondary)
+                        HudLayoutEngine.Style.entries.forEach { style ->
+                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                RadioButton(selected = style == selectedStyle, onClick = { selectedStyle = style })
+                                Spacer(Modifier.width(6.dp))
+                                Text(style.name.replace('_', ' '), color = if (style == selectedStyle) LabelAccent else TextPrimary)
+                            }
+                        }
+                        proposal?.let {
+                            Surface(color = DarkCard, shape = RoundedCornerShape(10.dp)) {
+                                Text(
+                                    stringResource(R.string.hud_auto_studio_issues, it.remainingIssues.size, it.movedButtonIds.size),
+                                    modifier = Modifier.padding(12.dp),
+                                    color = LabelTechnical,
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    Button(onClick = {
+                        proposal?.let {
+                            editorViewRef?.applyProfileLayout(it.profile)
+                            onSaveProfile(profile)
+                        }
+                        showAutoStudio = false
+                    }) { Text(stringResource(R.string.hud_auto_studio_apply)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showAutoStudio = false }) {
+                        Text(stringResource(R.string.hud_auto_studio_cancel))
+                    }
+                },
+                containerColor = DarkSurface
+            )
+        }
     }
 }

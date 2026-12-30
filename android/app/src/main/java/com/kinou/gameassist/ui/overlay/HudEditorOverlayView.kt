@@ -51,6 +51,16 @@ class HudEditorOverlayView(
         postInvalidateOnAnimation()
     }
 
+    /** Apply a reviewed automation proposal to the editor's live profile without replacing it. */
+    fun applyProfileLayout(proposal: GameProfile) {
+        profile.joystick = proposal.joystick.copy()
+        profile.camera = proposal.camera.copy()
+        profile.buttons = proposal.buttons.map { it.copy() }.toMutableList()
+        selectedItem = null
+        performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        invalidate()
+    }
+
     // Selection & Drag State
     // selectedItem can be ButtonConfig, "JOYSTICK", "CAMERA", or null
     var selectedItem: Any? = null

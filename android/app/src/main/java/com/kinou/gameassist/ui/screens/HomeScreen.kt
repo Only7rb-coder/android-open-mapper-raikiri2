@@ -167,10 +167,19 @@ fun HomeScreen(
                     // déborde à droite dès qu'un contrôle est ajouté (le sous-titre est large).
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
+                            text = "RAIKIRI II  /  BLACK LABEL",
+                            fontSize = 9.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = LabelTechnical,
+                            letterSpacing = 1.4.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Text(
                             text = "OpenMapper",
                             fontSize = 24.sp,
                             fontWeight = FontWeight.Bold,
-                            color = NeonCyan,
+                            color = LabelAccent,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -345,23 +354,39 @@ fun HomeScreen(
                     )
                 }
 
-                // 3. Profile Selection Card
+                // Active mapping profile and live service state
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(containerColor = DarkCard),
                     shape = RoundedCornerShape(16.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, DarkCardBorder)
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        if (isServiceRunning) LabelSuccess.copy(alpha = 0.65f) else DarkCardBorder
+                    )
                 ) {
-                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(stringResource(R.string.active_profile_label), fontWeight = FontWeight.SemiBold, color = TextPrimary)
+                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                Text(
+                                    stringResource(R.string.active_profile_label),
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = TextPrimary
+                                )
+                                Text(
+                                    if (isServiceRunning) stringResource(R.string.btn_stop_overlay) else stringResource(R.string.btn_launch_overlay),
+                                    color = if (isServiceRunning) LabelSuccess else LabelTechnical,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 0.8.sp
+                                )
+                            }
                             Text(
                                 stringResource(R.string.edit_profile_action),
-                                color = NeonCyan,
+                                color = LabelAccent,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.clickable { onNavigateToProfiles() }
@@ -370,21 +395,60 @@ fun HomeScreen(
 
                         selectedProfile?.let { prof ->
                             Surface(
-                                color = DarkSurface,
+                                color = if (isServiceRunning) LabelSuccess.copy(alpha = 0.08f) else DarkSurface,
                                 shape = RoundedCornerShape(12.dp),
+                                border = androidx.compose.foundation.BorderStroke(
+                                    1.dp,
+                                    if (isServiceRunning) LabelSuccess.copy(alpha = 0.25f) else DarkCardBorder
+                                ),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(12.dp),
+                                    modifier = Modifier.padding(14.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
-                                    Icon(Icons.Default.Gamepad, contentDescription = null, tint = NeonCyan, modifier = Modifier.size(32.dp))
-                                    Column {
-                                        Text(prof.name, fontWeight = FontWeight.Bold, color = TextPrimary, fontSize = 16.sp)
-                                        Text(prof.packageName, color = TextSecondary, fontSize = 12.sp, maxLines = 1)
+                                    Icon(
+                                        Icons.Default.Gamepad,
+                                        contentDescription = null,
+                                        tint = if (isServiceRunning) LabelSuccess else LabelAccent,
+                                        modifier = Modifier.size(30.dp)
+                                    )
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(prof.name, fontWeight = FontWeight.Bold, color = TextPrimary, fontSize = 16.sp, maxLines = 1)
+                                        Text(prof.packageName, color = TextSecondary, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                     }
                                 }
+                            }
+                        } ?: Text(
+                            stringResource(R.string.edit_profile_action),
+                            color = TextSecondary,
+                            fontSize = 12.sp
+                        )
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            OutlinedButton(
+                                onClick = onNavigateToProfiles,
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.weight(1f).height(40.dp),
+                                contentPadding = PaddingValues(horizontal = 8.dp)
+                            ) {
+                                Icon(Icons.Default.Tune, contentDescription = null, tint = LabelAccent, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(stringResource(R.string.edit_profile_action), color = LabelAccent, fontSize = 12.sp, maxLines = 1)
+                            }
+                            OutlinedButton(
+                                onClick = onNavigateToTest,
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.weight(1f).height(40.dp),
+                                contentPadding = PaddingValues(horizontal = 8.dp)
+                            ) {
+                                Icon(Icons.Default.SportsEsports, contentDescription = null, tint = LabelTechnical, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(stringResource(R.string.gamepad_btn_test), color = LabelTechnical, fontSize = 12.sp, maxLines = 1)
                             }
                         }
                     }
@@ -458,40 +522,53 @@ fun HomeScreen(
 
                 // Quick menu style: edge tab (swipe) or floating bubble (issue #30)
                 var bubbleHandle by remember { mutableStateOf(EdgeHandleOverlayView.isBubble(context)) }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                Surface(
+                    color = LabelGraphite,
+                    shape = RoundedCornerShape(14.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, LabelBorder),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(
-                        stringResource(R.string.overlay_handle_style_title),
-                        color = TextSecondary,
-                        fontSize = 12.sp,
-                        modifier = Modifier.weight(1f)
-                    )
-                    listOf(false to R.string.overlay_handle_style_edge, true to R.string.overlay_handle_style_bubble)
-                        .forEach { (isBubble, label) ->
-                            val selected = bubbleHandle == isBubble
-                            FilterChip(
-                                selected = selected,
-                                onClick = {
-                                    bubbleHandle = isBubble
-                                    EdgeHandleOverlayView.setBubble(context, isBubble)
-                                },
-                                label = { Text(stringResource(label), fontSize = 12.sp) },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = NeonCyan,
-                                    selectedLabelColor = DarkBackground,
-                                    containerColor = DarkSurface,
-                                    labelColor = TextSecondary
-                                ),
-                                border = FilterChipDefaults.filterChipBorder(
-                                    enabled = true,
-                                    selected = selected,
-                                    borderColor = if (selected) NeonCyan else DarkCardBorder
-                                )
-                            )
+                    Column(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            stringResource(R.string.overlay_handle_style_title),
+                            color = LabelTechnical,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.5.sp
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            listOf(false to R.string.overlay_handle_style_edge, true to R.string.overlay_handle_style_bubble)
+                                .forEach { (isBubble, label) ->
+                                    val selected = bubbleHandle == isBubble
+                                    FilterChip(
+                                        selected = selected,
+                                        onClick = {
+                                            bubbleHandle = isBubble
+                                            EdgeHandleOverlayView.setBubble(context, isBubble)
+                                        },
+                                        label = { Text(stringResource(label), fontSize = 12.sp) },
+                                        colors = FilterChipDefaults.filterChipColors(
+                                            selectedContainerColor = LabelAccent,
+                                            selectedLabelColor = LabelVoid,
+                                            containerColor = LabelTitanium,
+                                            labelColor = LabelSecondaryText
+                                        ),
+                                        border = FilterChipDefaults.filterChipBorder(
+                                            enabled = true,
+                                            selected = selected,
+                                            borderColor = if (selected) LabelAccent else LabelBorder
+                                        )
+                                    )
+                                }
                         }
+                    }
                 }
 
                 // Actions secondaires : mises à jour + signaler un bug
@@ -563,49 +640,56 @@ fun HomeScreen(
                     }
                 }
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                Surface(
+                    color = LabelGraphite,
+                    shape = RoundedCornerShape(14.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, LabelBorder),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            stringResource(R.string.update_beta_channel),
-                            color = TextPrimary,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium
-                        )
-                        Text(
-                            stringResource(R.string.update_beta_desc),
-                            color = TextMuted,
-                            fontSize = 10.sp
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                stringResource(R.string.update_beta_channel),
+                                color = LabelText,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Text(
+                                stringResource(R.string.update_beta_desc),
+                                color = LabelMutedText,
+                                fontSize = 10.sp
+                            )
+                        }
+                        Switch(
+                            checked = betaChannel,
+                            onCheckedChange = {
+                                betaChannel = it
+                                UpdatePreferences.setBetaEnabled(context, it)
+                                // Opting out must also retire a prerelease offer that is already
+                                // downloading; the cancelled job deletes its partial APK.
+                                if (!it && updateInfo?.isPrerelease == true) {
+                                    downloadJob?.cancel()
+                                    isDownloadingUpdate = false
+                                    downloadedApkFile?.delete()
+                                    downloadedApkFile = null
+                                    updateInfo = null
+                                    showUpdateDialog = false
+                                }
+                            },
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = LabelVoid,
+                                checkedTrackColor = LabelAccent,
+                                uncheckedThumbColor = LabelSecondaryText,
+                                uncheckedTrackColor = LabelTitanium
+                            )
                         )
                     }
-                    Switch(
-                        checked = betaChannel,
-                        onCheckedChange = {
-                            betaChannel = it
-                            UpdatePreferences.setBetaEnabled(context, it)
-                            // Opting out must also retire a prerelease offer that is already
-                            // downloading; the cancelled job deletes its partial APK.
-                            if (!it && updateInfo?.isPrerelease == true) {
-                                downloadJob?.cancel()
-                                isDownloadingUpdate = false
-                                downloadedApkFile?.delete()
-                                downloadedApkFile = null
-                                updateInfo = null
-                                showUpdateDialog = false
-                            }
-                        },
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = DarkBackground,
-                            checkedTrackColor = NeonCyan,
-                            uncheckedThumbColor = TextSecondary,
-                            uncheckedTrackColor = DarkSurface
-                        )
-                    )
                 }
             }
         }

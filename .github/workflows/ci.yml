@@ -2,9 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
   pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -54,18 +52,32 @@ jobs:
       - name: Run Android unit tests
         working-directory: android
         run: ./gradlew testDebugUnitTest
+      - name: Upload Android unit-test reports
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: android-test-reports-${{ github.run_number }}
+          path: android/app/build/reports/tests/testDebugUnitTest
+          if-no-files-found: warn
+          retention-days: 7
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug
-      - uses: actions/upload-artifact@v6
-        with:
-          name: openmapper-debug-apk-${{ github.run_number }}
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
+      - name: Prepare APK, metadata, and checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/OpenMapper-BlackLabel-debug.apk
+          {
+            printf 'repository=%s\n' "$GITHUB_REPOSITORY"
+            printf 'commit_sha=%s\n' "$GITHUB_SHA"
+            printf 'run_number=%s\n' "$GITHUB_RUN_NUMBER"
+            printf 'run_id=%s\n' "$GITHUB_RUN_ID"
+            printf 'ref=%s\n' "$GITHUB_REF"
+          } > dist/build-metadata.txt
+          (cd dist && sha256sum OpenMapper-BlackLabel-debug.apk > SHA256SUMS.txt)
       - name: Run Android Lint
-        id: lint
-        continue-on-error: true
         working-directory: android
         run: ./gradlew lintDebug
       - name: Upload Android lint report
@@ -76,6 +88,10 @@ jobs:
           path: android/app/build/reports/lint-results-debug.*
           if-no-files-found: warn
           retention-days: 7
-      - name: Fail CI if Android Lint found errors
-        if: steps.lint.outcome == 'failure'
-        run: exit 1
+      - name: Upload verified Black Label debug APK
+        uses: actions/upload-artifact@v6
+        with:
+          name: OpenMapper-BlackLabel-debug
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14

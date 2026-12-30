@@ -312,152 +312,71 @@ fun ProfileCard(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = if (isActive) DarkCard else DarkSurface),
-        shape = RoundedCornerShape(16.dp),
-        border = androidx.compose.foundation.BorderStroke(
-            1.dp,
-            if (isActive) NeonCyan else DarkCardBorder
-        )
+        colors = CardDefaults.cardColors(containerColor = if (isActive) LabelTitanium else LabelGraphite),
+        shape = RoundedCornerShape(18.dp),
+        border = androidx.compose.foundation.BorderStroke(1.dp, if (isActive) LabelAccent else LabelBorder)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = profile.name,
-                    fontWeight = FontWeight.Bold,
-                    color = TextPrimary,
-                    fontSize = 16.sp,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = profile.packageName,
-                    color = TextSecondary,
-                    fontSize = 12.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = stringResource(R.string.buttons_count_configured, profile.buttons.size),
-                    color = NeonCyan,
-                    fontSize = 12.sp
-                )
-                if (isDefault) {
-                    Text(
-                        text = stringResource(R.string.profile_default_badge),
-                        color = NeonGreen,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp
-                    )
+        Column(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Surface(
+                    modifier = Modifier.size(42.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    color = if (isActive) LabelAccent.copy(alpha = 0.14f) else LabelVoid,
+                    border = androidx.compose.foundation.BorderStroke(1.dp, if (isActive) LabelAccent.copy(alpha = 0.45f) else LabelBorder)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.Tune, contentDescription = null, tint = if (isActive) LabelAccent else LabelTechnical)
+                    }
+                }
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(profile.name, fontWeight = FontWeight.Bold, color = LabelText, fontSize = 17.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(profile.packageName, color = LabelSecondaryText, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Surface(shape = RoundedCornerShape(6.dp), color = LabelVoid, border = androidx.compose.foundation.BorderStroke(1.dp, LabelBorder)) {
+                            Text(stringResource(R.string.buttons_count_configured, profile.buttons.size), modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = LabelTechnical, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                        if (isDefault) Surface(shape = RoundedCornerShape(6.dp), color = LabelAccent.copy(alpha = 0.12f), border = androidx.compose.foundation.BorderStroke(1.dp, LabelAccent.copy(alpha = 0.45f))) {
+                            Text(stringResource(R.string.profile_default_badge), modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp), color = LabelAccent, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                        }
+                        if (isFavorite) Icon(Icons.Default.Star, contentDescription = stringResource(R.string.profile_unfavorite), tint = LabelAccent, modifier = Modifier.size(16.dp))
+                    }
+                }
+                IconButton(onClick = onToggleFavorite, modifier = Modifier.size(44.dp)) {
+                    Icon(if (isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
+                        contentDescription = stringResource(if (isFavorite) R.string.profile_unfavorite else R.string.profile_favorite),
+                        tint = if (isFavorite) LabelAccent else LabelSecondaryText)
                 }
             }
 
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
+            HorizontalDivider(color = LabelBorder)
+
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     onClick = onActivate,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (isActive) NeonCyan else DarkCardBorder
-                    ),
+                    colors = ButtonDefaults.buttonColors(containerColor = if (isActive) LabelAccent else LabelVoid, contentColor = if (isActive) LabelVoid else LabelText),
                     shape = RoundedCornerShape(10.dp),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                    modifier = Modifier.height(36.dp)
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 44.dp),
+                    border = if (isActive) null else androidx.compose.foundation.BorderStroke(1.dp, LabelBorder)
                 ) {
-                    Text(
-                        if (isActive) stringResource(R.string.btn_active) else stringResource(R.string.btn_select),
-                        color = if (isActive) DarkBackground else TextPrimary,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 12.sp
-                    )
-                }
-
-                IconButton(onClick = onToggleFavorite, modifier = Modifier.size(36.dp)) {
-                    Icon(
-                        if (isFavorite) Icons.Default.Star else Icons.Default.StarBorder,
-                        contentDescription = stringResource(if (isFavorite) R.string.profile_unfavorite else R.string.profile_favorite),
-                        tint = if (isFavorite) NeonYellow else TextSecondary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-
-                IconButton(onClick = onEdit, modifier = Modifier.size(36.dp)) {
-                    Icon(
-                        Icons.Default.Edit,
-                        contentDescription = stringResource(R.string.btn_edit_profile),
-                        tint = NeonCyan,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-
-                Box {
-                    IconButton(onClick = { showActions = true }, modifier = Modifier.size(36.dp)) {
-                        Icon(
-                            Icons.Default.MoreVert,
-                            contentDescription = stringResource(R.string.profile_actions),
-                            tint = TextSecondary,
-                            modifier = Modifier.size(20.dp)
-                        )
+                    if (isActive) {
+                        Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
                     }
-
-                    DropdownMenu(
-                        expanded = showActions,
-                        onDismissRequest = { showActions = false },
-                        modifier = Modifier.background(DarkCard)
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.btn_duplicate), color = TextPrimary) },
-                            leadingIcon = {
-                                Icon(Icons.Default.ContentCopy, contentDescription = null, tint = TextPrimary, modifier = Modifier.size(18.dp))
-                            },
-                            onClick = {
-                                showActions = false
-                                onDuplicate()
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    stringResource(if (isDefault) R.string.profile_unset_default else R.string.profile_set_default),
-                                    color = TextPrimary
-                                )
-                            },
-                            leadingIcon = {
-                                Icon(Icons.Default.PushPin, contentDescription = null, tint = NeonGreen, modifier = Modifier.size(18.dp))
-                            },
-                            onClick = {
-                                showActions = false
-                                onToggleDefault()
-                            }
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.btn_export), color = TextPrimary) },
-                            leadingIcon = {
-                                Icon(Icons.Default.Share, contentDescription = null, tint = NeonCyan, modifier = Modifier.size(18.dp))
-                            },
-                            onClick = {
-                                showActions = false
-                                onExport()
-                            }
-                        )
-                        if (canDelete) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.btn_delete), color = NeonPink) },
-                                leadingIcon = {
-                                    Icon(Icons.Default.DeleteOutline, contentDescription = null, tint = NeonPink, modifier = Modifier.size(18.dp))
-                                },
-                                onClick = {
-                                    showActions = false
-                                    onDelete()
-                                }
-                            )
-                        }
+                    Text(if (isActive) stringResource(R.string.btn_active) else stringResource(R.string.btn_select), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                }
+                IconButton(onClick = onEdit, modifier = Modifier.size(44.dp)) {
+                    Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.btn_edit_profile), tint = LabelTechnical)
+                }
+                Box {
+                    IconButton(onClick = { showActions = true }, modifier = Modifier.size(44.dp)) {
+                        Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.profile_actions), tint = LabelSecondaryText)
+                    }
+                    DropdownMenu(expanded = showActions, onDismissRequest = { showActions = false }, modifier = Modifier.background(LabelTitanium)) {
+                        DropdownMenuItem(text = { Text(stringResource(R.string.btn_duplicate), color = LabelText) }, leadingIcon = { Icon(Icons.Default.ContentCopy, contentDescription = null, tint = LabelTechnical, modifier = Modifier.size(18.dp)) }, onClick = { showActions = false; onDuplicate() })
+                        DropdownMenuItem(text = { Text(stringResource(if (isDefault) R.string.profile_unset_default else R.string.profile_set_default), color = LabelText) }, leadingIcon = { Icon(Icons.Default.PushPin, contentDescription = null, tint = LabelAccent, modifier = Modifier.size(18.dp)) }, onClick = { showActions = false; onToggleDefault() })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.btn_export), color = LabelText) }, leadingIcon = { Icon(Icons.Default.Share, contentDescription = null, tint = LabelTechnical, modifier = Modifier.size(18.dp)) }, onClick = { showActions = false; onExport() })
+                        if (canDelete) DropdownMenuItem(text = { Text(stringResource(R.string.btn_delete), color = LabelDanger) }, leadingIcon = { Icon(Icons.Default.DeleteOutline, contentDescription = null, tint = LabelDanger, modifier = Modifier.size(18.dp)) }, onClick = { showActions = false; onDelete() })
                     }
                 }
             }
