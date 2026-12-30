@@ -5,6 +5,7 @@ import com.kinou.gameassist.util.AppLog
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import rikka.shizuku.Shizuku
 import java.io.File
 import java.io.InputStream
@@ -566,7 +567,7 @@ class LinuxInputReader(
         object FAILED : ExclusiveGrabStatus()
     }
 
-    private val _exclusiveGrabStatus = MutableStateFlow(ExclusiveGrabStatus.UNKNOWN)
+    private val _exclusiveGrabStatus = MutableStateFlow<ExclusiveGrabStatus>(ExclusiveGrabStatus.UNKNOWN)
     val exclusiveGrabStatus: StateFlow<ExclusiveGrabStatus> = _exclusiveGrabStatus.asStateFlow()
 
     // Trigger states
