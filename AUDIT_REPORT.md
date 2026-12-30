@@ -265,3 +265,10 @@ No physical Android device, emulator, Shizuku daemon, real game, Bluetooth/USB c
 ## Agent failures and area coverage
 
 All ten supplied audit areas returned findings/summaries; the supplied aggregate explicitly reports `Failed areas: []`. Therefore **completed areas: 10; failed areas: none**. This is completion of the static audit assignments only, not runtime validation.
+
+## Follow-up implementation update
+
+- `ShizukuTouchInjector` now checks the Boolean result of normal pointer event injection. On rejection/exception it attempts an `ACTION_CANCEL` for the active pointer set and clears local state. A pointer is retained until its UP event is accepted; failed DOWN during a handoff stops the stale UP attempt. `cancelTouch` now emits a gesture-wide cancel containing the active pointer set, matching Android `MotionEvent` semantics. Hardware/Binder behavior and injector-specific end-to-end tests remain unverified.
+- Backend rate-limit helpers now distinguish persistent D1 errors from exhausted quotas: D1 outages return HTTP 503, while ordinary limits remain 429. Telemetry no longer responds with a success-shaped throttle result when the rate-limit store is unavailable. `npm ci` reported zero vulnerabilities and backend tests passed 50/50 locally.
+- Local Android verification passed with SDK 34/JDK 17: `lintDebug`, `testDebugUnitTest` (426 tests, zero failures), and `assembleDebug`; `apksigner` verified the debug APK with the v2 scheme. The build logged a non-fatal SDK XML version mismatch warning. No emulator or physical device was available, so input, Shizuku, root, and controller behavior remain unverified.
+- Root detection and root-based touch injection are still not implemented. The current touch-injection path remains Shizuku-backed; root shell availability alone would not provide the wrapped `IInputManager` binder or prove multi-touch injection readiness. Do not label the app “Root Active” until a real privileged backend and readiness flow exist.

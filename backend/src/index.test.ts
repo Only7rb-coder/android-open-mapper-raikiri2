@@ -139,7 +139,7 @@ describe('verifySignature Middleware & Content-Length Handling', () => {
       }
     };
     const rateLimited = await app.fetch(makeReq(), failingRateLimitDb as any, mockExecCtx as any);
-    expect(rateLimited.status).toBe(429);
+    expect(rateLimited.status).toBe(503);
   });
 
   it('rejects non-canonical vote values instead of truncating or coercing them', async () => {
@@ -326,6 +326,21 @@ describe('In-Memory O(1) Dual-Bucket Sliding Rate Limiter', () => {
       expect(res.blocked).toBe(false);
       expect(res.retryAfterSec).toBe(0);
     }
+  });
+
+  it('returns 503 rather than a quota 429 when persistent D1 rate-limit storage fails', async () => {
+    resetMemRateLimitCache();
+    const unavailableEnv = {
+      DB: {
+        prepare: () => { throw new Error('D1 unavailable'); }
+      }
+    };
+    const response = await app.fetch(new Request('http://localhost/api/profiles', {
+      headers: { 'cf-connecting-ip': '198.51.100.211' }
+    }), unavailableEnv as any, { waitUntil: () => {} } as any);
+
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({ success: false });
   });
 });
 

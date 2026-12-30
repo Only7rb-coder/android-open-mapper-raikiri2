@@ -29,7 +29,7 @@
 
 ## ⚡ Quick Start & Installation
 
-**No root is required.** Shizuku can be started on-phone on supported Android versions or through ADB from a computer.
+**Shizuku is currently required for injection.** Shizuku can be started on-phone on supported Android versions or through ADB from a computer. Root detection and a root-backed touch injector are not yet implemented; having root does not currently bypass the Shizuku requirement.
 
 ### Step 1: Download the App
 1. Go to the [**Latest Releases**](https://github.com/Only7rb-coder/android-open-mapper-raikiri2/releases/latest) page.
@@ -91,6 +91,7 @@ OpenMapper requires **Shizuku** to inject touch events into games with high-spee
   - **Dynamic Flick & Boost Curve**: Micro-precision center deadzone combined with instant 180° turn acceleration at outer stick reach.
   - **Twin-Stick Right Stick Mode**: Turn the right stick into a second on-screen joystick (direction × deflection × radius) instead of a swipe camera, for twin-stick and MOBA-style games.
   - **Optional exclusive input capture**: Attempts to grab the evdev device through Shizuku; availability depends on device permissions and kernel support, and grab failure is not yet surfaced as a reliable UI status.
+  - **Injection recovery**: Rejected touch events now trigger a best-effort whole-gesture cancellation and clear local pointer state. This does not replace device-side verification of Shizuku injection behavior.
 
 ### 🎯 Tactical Assists & Aim Enhancements
   - **Organic Jiggle Strafe**: Automated left/right dodge patterns during weapon fire with randomized feints and humanized timing variations.
@@ -158,6 +159,8 @@ gh run download 52446232465 --repo Only7rb-coder/android-open-mapper-raikiri2 --
 ```
 
 The downloaded `app-debug.apk` SHA-256 is `d786c72dc3f58b2fbe3d423f057631d0d8f80de1a8cfa1d26b4047d884c4414c`. These are CI build results only: no emulator, physical-device, Shizuku, live-backend, or controller end-to-end validation is implied.
+
+After the reliability changes in this working copy, local verification also passed with Android SDK 34 and JDK 17: `./gradlew lintDebug testDebugUnitTest assembleDebug --no-daemon`. The JVM test reports contain 426 tests with zero failures; `apksigner` verified the generated debug APK's v2 signature. No emulator, physical-device, Shizuku, or controller test was run. The locally built APK SHA-256 is `9d177d4ef8c24ddbd22b8f3285e04fbbeaa8732ed53ad08509df4d7b617648e4`.
 
 ---
 

@@ -30,12 +30,16 @@ Move code in incremental, compile-tested slices. Avoid a large package/module mi
 - Added JVM tests for exact matching, transport isolation, unknown transport behavior, and rejecting zero IDs / missing evidence.
 - Added CI, release, and Dependabot workflows. Android CI runs lint, existing JVM tests and assembles a debug APK artifact; backend tests remain included.
 - Added this plan and upstream attribution in `NOTICE`; README now identifies this as a fork.
+- Follow-up reliability slice: `ShizukuTouchInjector` now treats a rejected injection as a broken gesture, attempts a best-effort whole-gesture cancel, clears local pointer state, and only removes a pointer after an accepted UP. `cancelTouch` now uses the Android-wide `ACTION_CANCEL` semantics rather than cancelling one pointer while retaining others.
+- Backend rate-limit D1 failures now return HTTP 503 (including telemetry) while actual quota exhaustion remains 429; backend regression suite passes locally.
+- Local Android verification passed with SDK 34/JDK 17: `lintDebug`, `testDebugUnitTest` (426 tests, zero failures), and `assembleDebug`; the generated debug APK passed v2 signature verification. No emulator or hardware input validation was run.
 
 ## Architecture and UX decisions
 
 1. Keep input normalization deterministic and pure: reject non-finite inputs, clamp ranges, apply radial deadzone, remap remaining magnitude, then apply a selectable response curve. Test each stage at center, boundary and saturation.
 2. Add `ControllerProfileMatch` as explicit verified configuration. Do not infer a device identity from marketing name alone and never treat absent IDs as wildcards. Allow multiple transport entries for one retail controller.
 3. Keep Shizuku binder callbacks as the authoritative lifecycle source. Represent DEAD, RUNNING_UNAUTHORIZED and RUNNING_AUTHORIZED explicitly; clear active pointer/key state on binder death, reconnect system-service wrappers after binder receipt, and fall back to a permission/readiness prompt if overlay permission disappears.
+   - Root support remains unimplemented. First add a bounded, injectable `su -c id -u` probe as a separate readiness signal; do not let a successful probe satisfy the injection gate. A privileged injection backend must preserve multi-pointer event semantics and be device-tested before it can replace Shizuku or be labeled “Root Active.”
 4. Route logs through an allowlist: no binder objects, raw device descriptors, tokens, signing secrets or unbounded input payloads in normal logs. Diagnostics may show device metadata locally only after clear user intent; exported reports should redact descriptors by default.
 5. UI direction: adaptive OLED dark surfaces, Material 3 semantic colors, accessible focus/contrast, edge-to-edge safe insets, readiness wizard with actionable Shizuku/overlay states, and a diagnostic screen that labels polling estimates as estimates. Add zoom/reset/snapping only after editor state and persistence can be tested independently.
 6. Preserve existing profile JSON compatibility; introduce new optional fields with defaults and migration tests before changing profile schemas.
