@@ -35,9 +35,20 @@ jobs:
           java-version: '17'
       - uses: android-actions/setup-android@v3
         with:
-          packages: platform-tools, platforms;android-37, build-tools;37.0.0
-      - name: Accept SDK licenses
-        run: yes | sdkmanager --licenses
+          packages: platform-tools
+      # The runner's bundled cmdline-tools is too old to read the repository
+      # XML (version 4) that lists the Android 37 platform. Overlay a current
+      # cmdline-tools so sdkmanager can install platforms;android-37.
+      - name: Install current cmdline-tools (reads API-37 repository XML)
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          curl -sL "https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip" -o /tmp/ct.zip
+          unzip -q -o /tmp/ct.zip -d "$SDK_ROOT/cmdline-tools/latest"
+          rm -f /tmp/ct.zip
+      - name: Install Android compile platform (API 37)
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          "$SDK_ROOT/cmdline-tools/latest/cmdline-tools/bin/sdkmanager" --sdk_root="$SDK_ROOT" "platforms;android-37" "build-tools;37.0.0"
       - uses: gradle/actions/wrapper-validation@v5
       - uses: gradle/actions/setup-gradle@v5
         with:
