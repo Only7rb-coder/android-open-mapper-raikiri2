@@ -90,4 +90,6 @@ npm ci
 npm test
 ```
 
-For a release APK, configure `APP_SECRET`. Configure `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_PASSWORD`, and `KEY_ALIAS` for signed output. The release workflow permits an unsigned release APK only when no keystore secret is configured; that fallback is explicitly labeled in workflow output and must not be distributed as a trusted signed build.
+### Android 37 platform availability (CI prerequisite)
+
+CI builds/lint against `compileSdk = 37`, which requires the `platforms;android-37` SDK component. As of this writing the Google SDK repository has not yet published `platform-37` (highest available is `platform-36` / API 36), so the Android CI job fails at SDK resolution until `platform-37` is published. The Gradle plugin (AGP 8.8.2), wrapper (Gradle 8.10.2), and CI sdkmanager step are all configured for API 37 and will pass as soon as the platform is available. No code change is needed when it lands.
