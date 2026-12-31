@@ -148,7 +148,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.1")
 
     // EncryptedSharedPreferences (stockage chiffré du token appareil)
-    implementation("androidx.security:security-crypto:1.1.0-alpha06")
+    implementation("androidx.security:security-crypto:1.1.0")
 
     // Testing
     testImplementation("junit:junit:4.13.2")
